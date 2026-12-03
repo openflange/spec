@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/run-report-v0.1.schema.json",
+  "title": "OpenFlange run report (v0.1)",
+  "description": "JSON run report produced by a runner (openflange run --report).",
+  "type": "object",
+  "required": [
+    "runId",
+    "state",
+    "nodes"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "pending",
+        "running",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "durationMs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "https://openflange.org/schemas/error-v0.1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "partialOutput": {
+      "type": "boolean"
+    },
+    "nodes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "durationMs": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ports": {
+            "type": "object",
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "disconnected",
+                        "connected",
+                        "active",
+                        "completed",
+                        "failed"
+                      ]
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "propertyNames": {
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+                }
+              },
+              "outputs": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "disconnected",
+                        "connected",
+                        "active",
+                        "completed",
+                        "failed"
+                      ]
+                    },
+                    "records": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "propertyNames": {
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "conversions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/conversion"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "state": {
+        "const": "failed"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "error"
+    ],
+    "properties": {
+      "error": {
+        "$ref": "https://openflange.org/schemas/error-v0.1.schema.json"
+      }
+    }
+  },
+  "$defs": {
+    "conversion": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fromMediaType": {
+          "type": "string"
+        },
+        "toMediaType": {
+          "type": "string"
+        },
+        "conversion": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

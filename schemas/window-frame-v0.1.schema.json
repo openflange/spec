@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/window-frame-v0.1.schema.json",
+  "title": "OpenFlange window frame (v0.1, proposed)",
+  "description": "One line of a stream with media type application/x-ndjson; profile=\"openflange-windows\". Maturity: proposed.",
+  "type": "object",
+  "required": [
+    "window",
+    "items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "window": {
+      "type": "object",
+      "required": [
+        "index",
+        "partition",
+        "start",
+        "end",
+        "final",
+        "partial"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partition": true,
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "final": {
+          "type": "boolean"
+        },
+        "partial": {
+          "type": "boolean"
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1
+    }
+  }
+}

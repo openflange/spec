@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/registry-entry-v0.1.schema.json",
+  "title": "OpenFlange registry entry (v0.1)",
+  "description": "Schema of pipes/<publisher>/<name>.yaml in a registry repository, openflange.org/registry/v0.1.",
+  "$ref": "#/$defs/entry",
+  "unevaluatedProperties": false,
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "spec",
+        "publisher",
+        "name",
+        "distribution",
+        "versions"
+      ],
+      "properties": {
+        "spec": {
+          "const": "openflange.org/registry/v0.1"
+        },
+        "publisher": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,37}[a-z0-9])?$"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "runtimes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "mediaTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "distribution": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "git",
+                "npm",
+                "http",
+                "pypi",
+                "cran",
+                "oci"
+              ]
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "package": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "patternProperties": {
+            "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "git",
+                      "http",
+                      "oci"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "url"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "npm",
+                      "pypi",
+                      "cran"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "package"
+                ]
+              }
+            }
+          ]
+        },
+        "deprecated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "replacedBy": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Registry id <publisher>/<name> of the replacement."
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "patternProperties": {
+                "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/semver"
+              },
+              "manifest": {
+                "type": "string",
+                "pattern": "^https://[^\\s]+$"
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "integrity": {
+                "type": "string",
+                "pattern": "^sha256-[0-9a-f]{64}$"
+              },
+              "publishedAt": {
+                "type": "string",
+                "format": "date"
+              },
+              "deprecated": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "replacedBy": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Registry id <publisher>/<name> of the replacement."
+                      }
+                    },
+                    "required": [
+                      "reason"
+                    ],
+                    "patternProperties": {
+                      "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "version",
+              "manifest",
+              "integrity"
+            ],
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "git",
+            "npm",
+            "http",
+            "pypi",
+            "cran",
+            "oci"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "git",
+                  "http",
+                  "oci"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "npm",
+                  "pypi",
+                  "cran"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "package"
+            ]
+          }
+        }
+      ]
+    },
+    "deprecated": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "replacedBy": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Registry id <publisher>/<name> of the replacement."
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "patternProperties": {
+            "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

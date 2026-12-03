@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/registry-index-v0.1.schema.json",
+  "title": "OpenFlange registry index (v0.1)",
+  "description": "Schema of the generated index.json. Each line of index.ndjson validates against #/$defs/indexEntry.",
+  "type": "object",
+  "required": [
+    "spec",
+    "generatedAt",
+    "pipes"
+  ],
+  "properties": {
+    "spec": {
+      "const": "openflange.org/registry/v0.1"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Commit of the registry repository; omitted when unknown."
+    },
+    "pipes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/indexEntry"
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "indexEntry": {
+      "$ref": "https://openflange.org/schemas/registry-entry-v0.1.schema.json#/$defs/entry",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,37}[a-z0-9])?/[a-z0-9][a-z0-9-]{0,63}$",
+          "description": "<publisher>/<name>"
+        },
+        "latest": {
+          "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/semver",
+          "description": "Highest non-deprecated stable version, else highest non-deprecated pre-release, else highest. One of versions[].version."
+        }
+      },
+      "required": [
+        "id",
+        "latest",
+        "keywords",
+        "languages",
+        "runtimes",
+        "mediaTypes"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

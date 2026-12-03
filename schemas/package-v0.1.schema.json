@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/package-v0.1.schema.json",
+  "title": "OpenFlange package index (v0.1)",
+  "description": "Schema of the optional root openflange.yaml package index, openflange.org/package/v0.1.",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "const": "openflange.org/package/v0.1"
+    },
+    "default": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pipes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "spec"
+  ],
+  "patternProperties": {
+    "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+  },
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "default"
+      ]
+    },
+    {
+      "required": [
+        "pipes"
+      ]
+    }
+  ]
+}

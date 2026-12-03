@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/lock-v0.1.schema.json",
+  "title": "OpenFlange lockfile (v0.1)",
+  "description": "Schema of openflange.lock.yaml, openflange.org/lock/v0.1.",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "const": "openflange.org/lock/v0.1"
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "resolved": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/semver"
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "integrity": {
+            "type": "string",
+            "pattern": "^sha256-[0-9a-f]{64}$"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "resolved",
+          "version",
+          "integrity"
+        ],
+        "patternProperties": {
+          "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+        },
+        "additionalProperties": false
+      },
+      "propertyNames": {
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "spec",
+    "dependencies"
+  ],
+  "patternProperties": {
+    "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+  },
+  "additionalProperties": false
+}

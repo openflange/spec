@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/registry-facets-v0.1.schema.json",
+  "title": "OpenFlange registry facets (v0.1)",
+  "description": "Schema of the generated facets.json: distinct filter values with counts.",
+  "type": "object",
+  "required": [
+    "spec",
+    "generatedAt",
+    "total",
+    "facets"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+  },
+  "properties": {
+    "spec": {
+      "const": "openflange.org/registry/v0.1"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "facets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "value",
+            "count"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "required": [
+        "languages",
+        "runtimes",
+        "licenses",
+        "distributionTypes",
+        "mediaTypes",
+        "publishers",
+        "keywords"
+      ]
+    }
+  }
+}

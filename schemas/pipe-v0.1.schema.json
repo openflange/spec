@@ -1,0 +1,731 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/pipe-v0.1.schema.json",
+  "title": "OpenFlange pipe manifest frontmatter (v0.1)",
+  "description": "Schema of the YAML frontmatter of an OPENFLANGE.md pipe manifest, openflange.org/pipe/v0.1. A document that fails this schema is reported as E_MANIFEST.",
+  "$ref": "#/$defs/manifest",
+  "unevaluatedProperties": false,
+  "$defs": {
+    "manifest": {
+      "type": "object",
+      "required": [
+        "spec",
+        "id",
+        "version",
+        "implementation"
+      ],
+      "properties": {
+        "spec": {
+          "const": "openflange.org/pipe/v0.1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "version": {
+          "$ref": "#/$defs/semver"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "description": "SPDX licence expression."
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "maturity": {
+          "enum": [
+            "proposed",
+            "experimental",
+            "stable",
+            "deprecated"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "record",
+            "window",
+            "dataset"
+          ],
+          "default": "record"
+        },
+        "cardinality": {
+          "enum": [
+            "one-to-one",
+            "any"
+          ],
+          "default": "any"
+        },
+        "deterministic": {
+          "type": "boolean",
+          "default": false
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "uniqueItems": true
+        },
+        "inputs": {
+          "$ref": "#/$defs/inputPorts"
+        },
+        "outputs": {
+          "$ref": "#/$defs/outputPorts"
+        },
+        "parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "implementation": {
+          "$ref": "#/$defs/implementation"
+        },
+        "permissions": {
+          "$ref": "#/$defs/permissions"
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "anyOf": [
+        {
+          "required": [
+            "inputs"
+          ],
+          "properties": {
+            "inputs": {
+              "minProperties": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "outputs"
+          ],
+          "properties": {
+            "outputs": {
+              "minProperties": 1
+            }
+          }
+        }
+      ]
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\\+([0-9a-zA-Z-]+(\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "pipeId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "portName": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+    },
+    "inputPorts": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/inputPort"
+      },
+      "propertyNames": {
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+      }
+    },
+    "outputPorts": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/outputPort"
+      },
+      "propertyNames": {
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+      }
+    },
+    "inputPort": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "records",
+            "values",
+            "batches",
+            "windows",
+            "text",
+            "binary"
+          ]
+        },
+        "required": {
+          "type": "boolean",
+          "default": true
+        },
+        "description": {
+          "type": "string"
+        },
+        "schema": {
+          "$ref": "#/$defs/portSchema"
+        },
+        "mediaTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "variadic": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false
+    },
+    "outputPort": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "records",
+            "values",
+            "batches",
+            "windows",
+            "text",
+            "binary"
+          ]
+        },
+        "required": {
+          "type": "boolean",
+          "default": true
+        },
+        "description": {
+          "type": "string"
+        },
+        "schema": {
+          "$ref": "#/$defs/portSchema"
+        },
+        "mediaTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false
+    },
+    "portSchema": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "anyOf": [
+            {
+              "enum": [
+                "json-schema",
+                "arrow"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^x-[A-Za-z0-9][A-Za-z0-9._-]*$"
+            }
+          ],
+          "default": "json-schema"
+        },
+        "definition": {
+          "description": "Inline schema describing ONE item."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative path of a schema file inside the package."
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "definition"
+          ]
+        },
+        {
+          "required": [
+            "path"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "json-schema"
+              }
+            },
+            "required": [
+              "definition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "definition": {
+                "type": [
+                  "object",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "format": {
+                "const": "arrow"
+              }
+            },
+            "required": [
+              "format",
+              "definition"
+            ]
+          },
+          "then": {
+            "properties": {
+              "definition": {
+                "$ref": "#/$defs/arrowSchema"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "arrowSchema": {
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "nullable": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "name",
+              "type"
+            ],
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "fields"
+      ],
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/parameter"
+      },
+      "propertyNames": {
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "array",
+            "object"
+          ]
+        },
+        "default": true,
+        "required": {
+          "type": "boolean",
+          "default": false
+        },
+        "description": {
+          "type": "string"
+        },
+        "enum": {
+          "type": "array",
+          "minItems": 1
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false
+    },
+    "implementation": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "builtin"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "builtin"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Runner-provided implementation name, e.g. std:filter or builtin:datatug/query."
+              }
+            },
+            "required": [
+              "type",
+              "name"
+            ],
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "expression"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "expression"
+              },
+              "language": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expression": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "language",
+              "expression"
+            ],
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "script"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "script"
+              },
+              "language": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entrypoint": {
+                "type": "string",
+                "minLength": 1,
+                "default": "process"
+              }
+            },
+            "required": [
+              "type",
+              "language",
+              "path"
+            ],
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "executable"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "executable"
+              },
+              "command": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "stdin": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+              },
+              "stdout": {
+                "type": "string",
+                "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                }
+              }
+            },
+            "required": [
+              "type",
+              "command"
+            ],
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "http"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "http"
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https?://[^\\s?#]+$",
+                "description": "Base URL of the HTTP Pipe Protocol server ({base})."
+              },
+              "pipe": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pipeline"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "pipeline"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "path"
+            ],
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Destinations as host:port."
+        },
+        "filesystem": {
+          "type": "object",
+          "properties": {
+            "read": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "write": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "patternProperties": {
+            "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+          },
+          "additionalProperties": false
+        },
+        "subprocess": {
+          "type": "boolean"
+        },
+        "environment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "uniqueItems": true
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "uniqueItems": true
+        },
+        "remoteData": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Hosts that receive record data."
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false
+    }
+  }
+}

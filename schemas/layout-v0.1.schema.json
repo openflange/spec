@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/layout-v0.1.schema.json",
+  "title": "OpenFlange pipeline layout (v0.1)",
+  "description": "Schema of pipeline.layout.yaml, openflange.org/layout/v0.1. Tool state only; ignored by runners.",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "const": "openflange.org/layout/v0.1"
+    },
+    "nodes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "patternProperties": {
+          "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+        },
+        "additionalProperties": false
+      },
+      "propertyNames": {
+        "pattern": "^([a-z][a-z0-9_-]{0,63}|inputs\\.[a-zA-Z][a-zA-Z0-9_]{0,63}|outputs\\.[a-zA-Z][a-zA-Z0-9_]{0,63})$"
+      }
+    }
+  },
+  "required": [
+    "spec"
+  ],
+  "patternProperties": {
+    "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+  },
+  "additionalProperties": false
+}

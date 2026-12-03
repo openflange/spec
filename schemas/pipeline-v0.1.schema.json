@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/pipeline-v0.1.schema.json",
+  "title": "OpenFlange pipeline file (v0.1)",
+  "description": "Schema of pipeline.yaml, openflange.org/pipeline/v0.1. Source grammar, references, direction, cycles and connectivity are checked by the compiler, not by this schema.",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "const": "openflange.org/pipeline/v0.1"
+    },
+    "parameters": {
+      "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/parameters"
+    },
+    "nodes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/node"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      },
+      "minProperties": 1
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Source: inputs.<name> or <nodeId>.outputs.<port>."
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "patternProperties": {
+          "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+        },
+        "additionalProperties": false
+      },
+      "propertyNames": {
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+      }
+    }
+  },
+  "required": [
+    "nodes"
+  ],
+  "patternProperties": {
+    "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "node": {
+      "type": "object",
+      "properties": {
+        "pipe": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Pipe reference."
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "Source: inputs.<name> or <nodeId>.outputs.<port>."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Source: inputs.<name> or <nodeId>.outputs.<port>."
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Source: inputs.<name> or <nodeId>.outputs.<port>."
+                        },
+                        "minItems": 1
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "from"
+                ],
+                "patternProperties": {
+                  "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "discard": {
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "patternProperties": {
+              "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "propertyNames": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+          }
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "not": {
+                  "type": "object"
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "$param": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+                  }
+                },
+                "required": [
+                  "$param"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "$env": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "required": [
+                  "$env"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "$expr": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "$expr"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "not": {
+                    "pattern": "^\\$"
+                  }
+                }
+              }
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+          }
+        },
+        "secrets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "$secret": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "$secret"
+            ],
+            "additionalProperties": false
+          },
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "grants": {
+          "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/permissions"
+        }
+      },
+      "required": [
+        "pipe"
+      ],
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false
+    },
+    "parameterBinding": {
+      "anyOf": [
+        {
+          "not": {
+            "type": "object"
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "$param": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+            }
+          },
+          "required": [
+            "$param"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "$env": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            }
+          },
+          "required": [
+            "$env"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "$expr": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "$expr"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "not": {
+              "pattern": "^\\$"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

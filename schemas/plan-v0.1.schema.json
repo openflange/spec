@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/plan-v0.1.schema.json",
+  "title": "OpenFlange execution plan (v0.1)",
+  "description": "JSON execution plan printed by openflange validate --plan --json. Informative shape; additional members are allowed.",
+  "type": "object",
+  "required": [
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "spec": {
+      "const": "openflange.org/pipeline/v0.1"
+    },
+    "nodes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "pipe",
+          "adapter",
+          "location"
+        ],
+        "properties": {
+          "pipe": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resolved": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "enum": [
+              "local-go",
+              "subprocess",
+              "remote-http"
+            ]
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "enabledInputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+            },
+            "uniqueItems": true
+          },
+          "enabledOutputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+            },
+            "uniqueItems": true
+          },
+          "discardedOutputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "mediaType"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mediaType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "conversion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "https://openflange.org/schemas/error-v0.1.schema.json"
+      }
+    }
+  }
+}

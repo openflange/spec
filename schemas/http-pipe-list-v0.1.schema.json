@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/http-pipe-list-v0.1.schema.json",
+  "title": "HTTP Pipe Protocol: pipe list (v0.1)",
+  "description": "Response body of GET {base}/pipes.",
+  "type": "object",
+  "required": [
+    "spec",
+    "pipes"
+  ],
+  "properties": {
+    "spec": {
+      "const": "openflange.org/http/v0.1"
+    },
+    "pipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "version": {
+            "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/semver"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

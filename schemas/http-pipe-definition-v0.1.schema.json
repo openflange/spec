@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/http-pipe-definition-v0.1.schema.json",
+  "title": "HTTP Pipe Protocol: pipe definition (v0.1)",
+  "description": "Response body of GET {base}/pipes/{pipeId}: the manifest frontmatter as JSON plus an optional revision.",
+  "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/manifest",
+  "properties": {
+    "revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

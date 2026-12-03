@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openflange.org/schemas/http-session-status-v0.1.schema.json",
+  "title": "HTTP Pipe Protocol: session status (v0.1)",
+  "description": "Response body of GET {base}/sessions/{sessionId}; the authoritative outcome of a session.",
+  "type": "object",
+  "required": [
+    "sessionId",
+    "state"
+  ],
+  "properties": {
+    "sessionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._~-]{1,128}$"
+    },
+    "state": {
+      "enum": [
+        "pending",
+        "running",
+        "completed",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "https://openflange.org/schemas/error-v0.1.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "partialOutput": {
+      "type": "boolean"
+    },
+    "ports": {
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "disconnected",
+                  "connected",
+                  "active",
+                  "completed",
+                  "failed"
+                ]
+              },
+              "records": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "propertyNames": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "disconnected",
+                  "connected",
+                  "active",
+                  "completed",
+                  "failed"
+                ]
+              },
+              "records": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "propertyNames": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "state": {
+        "const": "failed"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "error"
+    ],
+    "properties": {
+      "error": {
+        "$ref": "https://openflange.org/schemas/error-v0.1.schema.json"
+      }
+    }
+  }
+}
