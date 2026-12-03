@@ -1,0 +1,4 @@
+spec: openflange.org/layout/v0.1
+nodes:
+  lowercase: {x: 0, y: 0}
+  mask: {x: 240, y: 0}

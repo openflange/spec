@@ -1,0 +1,3 @@
+spec: openflange.org/package/v0.1
+default: pipes/normalize-and-mask-email
+pipes: [pipes/lowercase, pipes/mask-email, pipes/normalize-and-mask-email]

@@ -1,0 +1,8 @@
+spec: openflange.org/lock/v0.1
+dependencies:
+  "./pipes/lowercase":
+    resolved: pipes/lowercase
+    version: 0.1.0
+    revision: null
+    integrity: sha256-0000000000000000000000000000000000000000000000000000000000000000
+    dependencies: []

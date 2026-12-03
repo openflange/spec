@@ -1,0 +1,18 @@
+# Transcriptions of the concrete examples in project/CONTRACT-BASELINE.md and
+# in the orchestrator brief, checked against the schemas by tools/validate.py.
+# Placeholders of the originals (<commit>, sha256-<hex>, "...") are replaced by
+# syntactically valid dummy values (all-zero hashes); nothing here is published.
+examples:
+  - {file: baseline/cli-config.json, schema: cli-config}             # baseline section 5, verbatim
+  - {file: baseline/http-session-request.json, schema: http-session-request}    # brief section 8, verbatim
+  - {file: baseline/http-session-response.json, schema: http-session-response}  # brief section 8, timestamp filled in
+  - {file: baseline/test.yaml, schema: test}                         # baseline section 8 (without the mutually exclusive alternatives)
+  - {file: baseline/registry-entry.yaml, schema: registry-entry}     # baseline section 9, dummy revision and hash
+  - {file: baseline/registry-publisher.yaml, schema: registry-publisher}
+  - {file: baseline/lock.yaml, schema: lock}                         # baseline section 4, dummy hash
+  - {file: baseline/package.yaml, schema: package}                   # baseline section 1
+  - {file: baseline/layout.yaml, schema: layout}                     # baseline section 2
+  - {file: baseline/pipeline-brief.yaml, schema: pipeline}           # brief section 4, verbatim
+  - {file: baseline/brief-lowercase/OPENFLANGE.md, schema: pipe}     # brief section 4, verbatim
+  - {file: baseline/brief-mask-email/OPENFLANGE.md, schema: pipe}    # brief section 4, verbatim
+  - {file: baseline/brief-composite/OPENFLANGE.md, schema: pipe}     # brief section 4, verbatim

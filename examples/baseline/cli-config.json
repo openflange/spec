@@ -1,0 +1,9 @@
+{"spec":"openflange.org/cli/v0.1",
+ "pipe":{"id":"validate-email","version":"0.1.0"},
+ "parameters":{},
+ "inputs":{"records":{"enabled":true,"transport":"stdin","mediaType":"application/x-ndjson"},
+           "lookup":{"enabled":true,"transport":"http","url":"http://127.0.0.1:41873/inputs/lookup","mediaType":"application/x-ndjson"}},
+ "outputs":{"valid":{"enabled":true,"transport":"stdout","mediaType":"application/x-ndjson"},
+            "rejected":{"enabled":true,"transport":"http","url":"http://127.0.0.1:41873/outputs/rejected","mediaType":"application/x-ndjson"},
+            "stats":{"enabled":false}},
+ "token":"<opaque, scoped to this node execution>"}

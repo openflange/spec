@@ -1,0 +1,17 @@
+spec: openflange.org/test/v0.1
+pipe: ..
+tests:
+  - name: lowercases mixed case
+    parameters: {}
+    grants: {}
+    inputs:
+      text: {values: ["Alice@Example.COM"]}
+    expect:
+      status: completed
+      outputs:
+        text:
+          values: ["alice@example.com"]
+          ordered: true
+          tolerance: 1e-9
+          count: 1
+          schema: {type: string}
