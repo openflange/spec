@@ -1,0 +1,15 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  window:
+    pipe: std:window
+    inputs:
+      in: {from: inputs.numbers}
+    parameters:
+      size: 3
+  summarize:
+    pipe: ./pipes/window-summary
+    inputs:
+      windows: {from: window.outputs.out}
+outputs:
+  summary:
+    from: summarize.outputs.summary

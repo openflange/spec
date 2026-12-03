@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:merge (std specification v0.1).
+# mode: concat through a three-input wrapper pipeline (the input `in` is variadic).
+spec: openflange.org/test/v0.1
+pipe: ./merge-concat/pipeline.yaml
+tests:
+  - name: "inputs are forwarded completely, in declaration order"
+    inputs:
+      a:
+        values:
+          - 1
+          - 2
+          - 3
+      b:
+        values:
+          - 4
+          - 5
+      c:
+        values:
+          - 6
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+  - name: "order is the order of the from list, not of the values"
+    inputs:
+      a:
+        values:
+          - "c1"
+          - "c2"
+      b:
+        values:
+          - "a1"
+      c:
+        values:
+          - "b1"
+          - "b2"
+    expect:
+      outputs:
+        out:
+          values:
+            - "c1"
+            - "c2"
+            - "a1"
+            - "b1"
+            - "b2"
+  - name: "empty inputs contribute nothing"
+    inputs:
+      a:
+        values: []
+      b:
+        values:
+          - 1
+          - 2
+      c:
+        values: []
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+  - name: "all inputs empty"
+    inputs:
+      a:
+        values: []
+      b:
+        values: []
+      c:
+        values: []
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "merge does not de-duplicate"
+    inputs:
+      a:
+        values:
+          - 1
+      b:
+        values:
+          - 1
+      c:
+        values:
+          - 1
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 1
+            - 1

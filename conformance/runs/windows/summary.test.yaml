@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# std:window feeding a window-scope Starlark pipe over a `windows` edge.
+spec: openflange.org/test/v0.1
+pipe: ./summary/pipeline.yaml
+tests:
+  - name: "a window-scope consumer receives one frame per item"
+    inputs:
+      numbers:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+    expect:
+      outputs:
+        summary:
+          values:
+            - {"index": 0, "partial": false, "count": 3, "sum": 6}
+            - {"index": 1, "partial": false, "count": 3, "sum": 15}
+            - {"index": 2, "partial": true, "count": 1, "sum": 7}
+  - name: "exact multiple: no partial window reaches the consumer"
+    inputs:
+      numbers:
+        values:
+          - 10
+          - 20
+          - 30
+    expect:
+      outputs:
+        summary:
+          values:
+            - {"index": 0, "partial": false, "count": 3, "sum": 60}
+  - name: "empty stream: the consumer sees no frames"
+    inputs:
+      numbers:
+        values: []
+    expect:
+      outputs:
+        summary:
+          values: []
+          count: 0

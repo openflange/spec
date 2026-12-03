@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+# Lossless number pass-through (std spec section 4, rule 4).
+# Inputs and expected outputs are NDJSON files because YAML tooling commonly
+# rounds such literals. Items compare by exact decimal value: a runner that
+# routes a number through float64 or int64 fails these tests.
+spec: openflange.org/test/v0.1
+pipe: std:filter
+tests:
+  - name: "scalars beyond int64 and float64 pass through unchanged"
+    parameters: {"expr": "True"}
+    inputs:
+      in:
+        file: "data/scalars.ndjson"
+    expect:
+      outputs:
+        out:
+          file: "data/scalars.ndjson"
+        rejected:
+          values: []
+          count: 0
+  - name: "records with large numbers at every nesting level pass through unchanged"
+    parameters: {"expr": "True"}
+    inputs:
+      in:
+        file: "data/records.ndjson"
+    expect:
+      outputs:
+        out:
+          file: "data/records.ndjson"
+  - name: "inspecting an item in the expression does not alter the emitted item"
+    description: "The expression reads a member; the item emitted is still the original, not a re-encoding of the Starlark value."
+    parameters: {"expr": "item[\"id\"] != 2"}
+    inputs:
+      in:
+        file: "data/records.ndjson"
+    expect:
+      outputs:
+        out:
+          file: "data/expected-not-2.ndjson"
+        rejected:
+          count: 1
+  - name: "the rejected output preserves numbers as well"
+    parameters: {"expr": "False"}
+    inputs:
+      in:
+        file: "data/scalars.ndjson"
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+        rejected:
+          file: "data/scalars.ndjson"

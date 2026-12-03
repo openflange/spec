@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for the composite `normalize-and-mask-email`
+# (lowercase -> mask-email). Target: the manifest in the parent directory.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "baseline vector: Alice@Example.COM becomes a***e@example.com"
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+    expect:
+      outputs:
+        email:
+          values:
+            - "a***e@example.com"
+  - name: "normalises then masks, in order"
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+          - "AB@X.IO"
+          - "Ünïcödé@Example.com"
+          - "Q@x.io"
+    expect:
+      outputs:
+        email:
+          values:
+            - "a***e@example.com"
+            - "**@x.io"
+            - "ü*****é@example.com"
+            - "*@x.io"
+  - name: "manifest parameters are bound to the mask node with $param"
+    parameters: {"character": "#", "preserveFirst": 2, "preserveLast": 0}
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+    expect:
+      outputs:
+        email:
+          values:
+            - "al###@example.com"
+  - name: "empty required stream is valid"
+    inputs:
+      email:
+        values: []
+    expect:
+      outputs:
+        email:
+          values: []
+          count: 0
+  - name: "an invalid address fails the run because mask.rejected is not connected"
+    description: "Output emitted before the failure is not rolled back and is not asserted here beyond its shape."
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+          - "Not-An-Email"
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+      outputs:
+        email:
+          schema: {"type": "string"}
+  - name: "a non-string item fails in the lowercase node"
+    inputs:
+      email:
+        values:
+          - 42
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+  - name: "composite parameter bounds are enforced (preserveFirst 9)"
+    parameters: {"preserveFirst": 9}
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

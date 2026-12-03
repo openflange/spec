@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for the `lowercase` pipe of the email reference fixture
+# (contract baseline section 10). Target: the manifest in the parent directory.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "lowercases mixed case, non-ASCII letters and leaves the rest alone"
+    inputs:
+      text:
+        values:
+          - "Alice@Example.COM"
+          - "ÀÉÎ Õ"
+          - "already lower"
+          - ""
+          - "MiXeD 123 _-!"
+    expect:
+      outputs:
+        text:
+          values:
+            - "alice@example.com"
+            - "àéî õ"
+            - "already lower"
+            - ""
+            - "mixed 123 _-!"
+  - name: "baseline vector: Unicode address"
+    inputs:
+      text:
+        values:
+          - "Ünïcödé@example.com"
+    expect:
+      outputs:
+        text:
+          values:
+            - "ünïcödé@example.com"
+  - name: "empty required stream is valid"
+    inputs:
+      text:
+        values: []
+    expect:
+      outputs:
+        text:
+          values: []
+          count: 0
+  - name: "a non-string item fails the run"
+    description: "The expression text.lower() raises for a number; unhandled errors fail fast."
+    inputs:
+      text:
+        values:
+          - "ok"
+          - 42
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}

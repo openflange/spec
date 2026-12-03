@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:rename (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:rename
+tests:
+  - name: "renames a member in place"
+    parameters: {"mapping": {"a": "x"}}
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": 2}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"x": 1, "b": 2}
+  - name: "several renames, other members untouched"
+    parameters: {"mapping": {"first": "given", "last": "family"}}
+    inputs:
+      in:
+        values:
+          - {"first": "Ada", "last": "L", "age": 36}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"given": "Ada", "family": "L", "age": 36}
+  - name: "a missing old member is not an error"
+    parameters: {"mapping": {"a": "x"}}
+    inputs:
+      in:
+        values:
+          - {"b": 2}
+          - {"a": 1}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"b": 2}
+            - {"x": 1}
+  - name: "a swap is allowed because both names are renamed away"
+    parameters: {"mapping": {"a": "b", "b": "a"}}
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": 2}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"b": 1, "a": 2}
+  - name: "a rename onto an existing member fails instead of overwriting"
+    parameters: {"mapping": {"a": "b"}}
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": 2}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+  - name: "a non-object item fails the run"
+    parameters: {"mapping": {"a": "x"}}
+    inputs:
+      in:
+        values:
+          - "text"
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}

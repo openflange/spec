@@ -1,0 +1,11 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  merge:
+    pipe: std:merge
+    inputs:
+      in: {from: [inputs.main, inputs.extra]}
+    parameters:
+      mode: concat
+outputs:
+  out:
+    from: merge.outputs.out

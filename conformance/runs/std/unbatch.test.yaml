@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:unbatch (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:unbatch
+tests:
+  - name: "flattens arrays in order"
+    inputs:
+      in:
+        values:
+          - [1, 2]
+          - [3]
+          - [4, 5]
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+  - name: "an empty array emits nothing"
+    inputs:
+      in:
+        values:
+          - [1]
+          - []
+          - [2]
+          - []
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+  - name: "only one level is flattened; null elements are items"
+    inputs:
+      in:
+        values:
+          - [[1], [2, 3]]
+          - [null]
+    expect:
+      outputs:
+        out:
+          values:
+            - [1]
+            - [2, 3]
+            - null
+  - name: "only empty arrays: empty output"
+    inputs:
+      in:
+        values:
+          - []
+          - []
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "a non-array item fails the run"
+    inputs:
+      in:
+        values:
+          - [1]
+          - 2
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+  - name: "an object item fails the run"
+    inputs:
+      in:
+        values:
+          - {"a": [1]}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}

@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0
+# Optional output `rejected` of std:filter, connected versus disconnected.
+spec: openflange.org/test/v0.1
+pipe: std:filter
+tests:
+  - name: "optional output connected: non-matching items are delivered"
+    parameters: {"expr": "item % 2 == 0"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+    expect:
+      outputs:
+        out:
+          values:
+            - 2
+            - 4
+        rejected:
+          values:
+            - 1
+            - 3
+            - 5
+  - name: "optional output disabled: no reader is needed and the run completes"
+    description: "A disabled optional output must not block the pipe (no deadlock on an unread output)."
+    parameters: {"expr": "item % 2 == 0"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+    expect:
+      outputs:
+        out:
+          values:
+            - 2
+            - 4
+        rejected:
+          disabled: true
+  - name: "optional output disabled and nothing matches"
+    parameters: {"expr": "item % 2 == 0"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 3
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+        rejected:
+          disabled: true

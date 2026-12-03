@@ -1,0 +1,23 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  square:
+    pipe: std:map
+    inputs:
+      in: {from: inputs.in}
+    parameters:
+      expr: '{"n": item, "sq": item * item}'
+  keep:
+    pipe: std:filter
+    inputs:
+      in: {from: square.outputs.out}
+    parameters:
+      expr: 'item["n"] % 7 != 0'
+  tail:
+    pipe: std:skip
+    inputs:
+      in: {from: keep.outputs.out}
+    parameters:
+      count: 100
+outputs:
+  out:
+    from: tail.outputs.out

@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:map (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:map
+tests:
+  - name: "arithmetic on scalars"
+    parameters: {"expr": "item * 2"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values:
+            - 2
+            - 4
+            - 6
+  - name: "string concatenation"
+    parameters: {"expr": "item + \"!\""}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+    expect:
+      outputs:
+        out:
+          values:
+            - "a!"
+            - "b!"
+  - name: "builds a new record from an object"
+    parameters: {"expr": "{\"name\": item[\"name\"].upper(), \"tags\": len(item[\"tags\"])}"}
+    inputs:
+      in:
+        values:
+          - {"name": "ada", "tags": ["x", "y"]}
+          - {"name": "bob", "tags": []}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"name": "ADA", "tags": 2}
+            - {"name": "BOB", "tags": 0}
+  - name: "a None result is emitted as JSON null (exactly one output item per input item)"
+    parameters: {"expr": "item.get(\"missing\")"}
+    inputs:
+      in:
+        values:
+          - {"a": 1}
+          - {"missing": 5}
+    expect:
+      outputs:
+        out:
+          values:
+            - null
+            - 5
+  - name: "integers are arbitrary precision"
+    parameters: {"expr": "item * item"}
+    inputs:
+      in:
+        values:
+          - 4294967296
+          - 3
+    expect:
+      outputs:
+        out:
+          values:
+            - 18446744073709551616
+            - 9
+  - name: "constant expression"
+    parameters: {"expr": "\"x\""}
+    inputs:
+      in:
+        values:
+          - 1
+          - null
+          - [2]
+    expect:
+      outputs:
+        out:
+          values:
+            - "x"
+            - "x"
+            - "x"
+  - name: "an evaluation error fails the run"
+    parameters: {"expr": "item[\"missing\"]"}
+    inputs:
+      in:
+        values:
+          - {"a": 1}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+  - name: "missing expr is E_PARAM"
+    parameters: {}
+    inputs:
+      in:
+        values:
+          - 1
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

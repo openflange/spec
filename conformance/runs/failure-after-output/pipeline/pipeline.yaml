@@ -1,0 +1,20 @@
+spec: openflange.org/pipeline/v0.1
+# upper -> guard. The guard fails on "BOOM"; upper has already emitted output.
+nodes:
+  upper:
+    pipe: std:map
+    inputs:
+      in: {from: inputs.in}
+    parameters:
+      expr: item.upper()
+  guard:
+    pipe: ../fail-on-marker
+    inputs:
+      in: {from: upper.outputs.out}
+    parameters:
+      marker: BOOM
+outputs:
+  out:
+    from: guard.outputs.out
+  seen:
+    from: upper.outputs.out

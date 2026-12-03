@@ -1,0 +1,23 @@
+spec: openflange.org/pipeline/v0.1
+# `increment` runs once; its output is broadcast to the pipeline output `all`
+# and to the `parity` node, whose two outputs are both consumed.
+nodes:
+  increment:
+    pipe: std:map
+    inputs:
+      in: {from: inputs.in}
+    parameters:
+      expr: item + 1
+  parity:
+    pipe: std:filter
+    inputs:
+      in: {from: increment.outputs.out}
+    parameters:
+      expr: item % 2 == 0
+outputs:
+  all:
+    from: increment.outputs.out
+  even:
+    from: parity.outputs.out
+  odd:
+    from: parity.outputs.rejected

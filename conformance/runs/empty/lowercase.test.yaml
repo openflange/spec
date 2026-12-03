@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Empty required streams are valid (connected-empty is not disconnected).
+spec: openflange.org/test/v0.1
+pipe: ../email/pipes/lowercase
+tests:
+  - name: "expression pipe: empty in, empty out, status completed"
+    inputs:
+      text:
+        values: []
+    expect:
+      outputs:
+        text:
+          values: []
+          count: 0

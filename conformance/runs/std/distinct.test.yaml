@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:distinct (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:distinct
+tests:
+  - name: "whole-item key: the first occurrence is kept, order preserved"
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 1
+          - 3
+          - 2
+          - 1
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+  - name: "objects are equal regardless of member order"
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": 2}
+          - {"b": 2, "a": 1}
+          - {"a": 1, "b": 3}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": 1, "b": 2}
+            - {"a": 1, "b": 3}
+  - name: "values of different JSON types are distinct keys"
+    inputs:
+      in:
+        values:
+          - 1
+          - "1"
+          - true
+          - null
+          - [1]
+          - 1
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - "1"
+            - true
+            - null
+            - [1]
+  - name: "key by fields: the first item per key is emitted whole"
+    parameters: {"fields": ["k"]}
+    inputs:
+      in:
+        values:
+          - {"k": "x", "v": 1}
+          - {"k": "y", "v": 2}
+          - {"k": "x", "v": 3}
+          - {"k": "y", "v": 4}
+          - {"k": "z", "v": 5}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"k": "x", "v": 1}
+            - {"k": "y", "v": 2}
+            - {"k": "z", "v": 5}
+  - name: "key by several fields"
+    parameters: {"fields": ["a", "b"]}
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": 1, "v": 1}
+          - {"a": 1, "b": 2, "v": 2}
+          - {"a": 1, "b": 1, "v": 3}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": 1, "b": 1, "v": 1}
+            - {"a": 1, "b": 2, "v": 2}
+  - name: "an absent member is distinct from a null member"
+    parameters: {"fields": ["k"]}
+    inputs:
+      in:
+        values:
+          - {"k": null, "v": 1}
+          - {"v": 2}
+          - {"k": null, "v": 3}
+          - {"v": 4}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"k": null, "v": 1}
+            - {"v": 2}
+  - name: "maxKeys equal to the number of distinct keys is enough"
+    parameters: {"maxKeys": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 2
+          - 1
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+  - name: "exceeding maxKeys fails with E_RESOURCE"
+    description: "Bounded state: keys are never evicted silently."
+    parameters: {"maxKeys": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      status: failed
+      error: {"code": "E_RESOURCE"}
+  - name: "a non-object item fails when fields is given"
+    parameters: {"fields": ["k"]}
+    inputs:
+      in:
+        values:
+          - 1
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}

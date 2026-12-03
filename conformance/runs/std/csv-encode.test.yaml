@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:csv-encode (std specification v0.1).
+# The output port is of kind text; expected output is compared byte for byte
+# with the files in data/ (LF row endings, final newline, minimal quoting).
+spec: openflange.org/test/v0.1
+pipe: std:csv-encode
+tests:
+  - name: "header from the first record's members, LF row endings"
+    inputs:
+      in:
+        values:
+          - {"id": 1, "name": "Alice"}
+          - {"id": 2, "name": "Bob"}
+    expect:
+      outputs:
+        out:
+          file: "data/csv-encode-basic.csv"
+  - name: "minimal quoting: only fields containing the delimiter, a quote, CR or LF"
+    inputs:
+      in:
+        values:
+          - {"a": "x,y", "b": "say \"hi\"", "c": "line1\nline2", "d": " padded ", "e": "plain"}
+    expect:
+      outputs:
+        out:
+          file: "data/csv-encode-quoting.csv"
+  - name: "null and absent members are empty; booleans and numbers are literals"
+    inputs:
+      in:
+        values:
+          - {"a": null, "b": true, "c": 1.5}
+          - {"a": "z", "b": false}
+          - {"a": "", "b": null, "c": -3}
+    expect:
+      outputs:
+        out:
+          file: "data/csv-encode-types.csv"
+  - name: "explicit fields select and order the columns; other members are ignored"
+    parameters: {"fields": ["b", "a"]}
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": 2, "z": 9}
+          - {"b": 4, "y": 0}
+    expect:
+      outputs:
+        out:
+          file: "data/csv-encode-fields.csv"
+  - name: "header false writes rows only"
+    parameters: {"header": false}
+    inputs:
+      in:
+        values:
+          - {"id": 1, "name": "Alice"}
+    expect:
+      outputs:
+        out:
+          file: "data/csv-encode-noheader.csv"
+  - name: "custom delimiter: quoting follows the configured delimiter"
+    parameters: {"delimiter": ";"}
+    inputs:
+      in:
+        values:
+          - {"a": "1;2", "b": "3,4"}
+    expect:
+      outputs:
+        out:
+          file: "data/csv-encode-delimiter.csv"
+  - name: "empty input with explicit fields and header: only the header row"
+    parameters: {"fields": ["a", "b"]}
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          file: "data/csv-encode-headeronly.csv"
+  - name: "a carriage return forces quoting; a quoted header name"
+    inputs:
+      in:
+        values:
+          - {"x,y": "a\rb"}
+    expect:
+      outputs:
+        out:
+          file: "data/csv-encode-cr.csv"
+  - name: "an array value fails: CSV cannot represent it losslessly"
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": [1, 2]}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+  - name: "an object value fails"
+    inputs:
+      in:
+        values:
+          - {"a": {"x": 1}}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+  - name: "columns from the first record: a later unknown member fails instead of being dropped"
+    inputs:
+      in:
+        values:
+          - {"a": 1}
+          - {"a": 2, "extra": 3}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+  - name: "a non-object item fails"
+    inputs:
+      in:
+        values:
+          - {"a": 1}
+          - "not an object"
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}

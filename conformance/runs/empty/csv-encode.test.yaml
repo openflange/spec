@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Empty required stream into std:csv-encode. data/empty.txt is a zero-byte file.
+spec: openflange.org/test/v0.1
+pipe: std:csv-encode
+tests:
+  - name: "no records and no explicit fields: the text output is empty (zero bytes)"
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          file: "data/empty.txt"
+  - name: "no records, explicit fields, header false: the text output is empty"
+    parameters: {"fields": ["a", "b"], "header": false}
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          file: "data/empty.txt"

@@ -1,0 +1,28 @@
+spec: openflange.org/pipeline/v0.1
+# batch -> unbatch -> skip 0 -> distinct by id: four pass-through hops.
+nodes:
+  batch:
+    pipe: std:batch
+    inputs:
+      in: {from: inputs.in}
+    parameters:
+      size: 2
+  unbatch:
+    pipe: std:unbatch
+    inputs:
+      in: {from: batch.outputs.out}
+  skip:
+    pipe: std:skip
+    inputs:
+      in: {from: unbatch.outputs.out}
+    parameters:
+      count: 0
+  distinct:
+    pipe: std:distinct
+    inputs:
+      in: {from: skip.outputs.out}
+    parameters:
+      fields: [id]
+outputs:
+  out:
+    from: distinct.outputs.out

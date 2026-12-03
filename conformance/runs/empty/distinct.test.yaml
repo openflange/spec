@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Empty required stream into std:distinct.
+spec: openflange.org/test/v0.1
+pipe: std:distinct
+tests:
+  - name: "std:distinct: empty in, empty out"
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0

@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:select (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:select
+tests:
+  - name: "keeps only the listed members"
+    description: "The specification also requires the output member order to follow `fields` (b, then a). JSON value comparison cannot assert member order; see precision/select.test.yaml for a file-based expectation written in that order."
+    parameters: {"fields": ["b", "a"]}
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": 2, "c": 3}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"b": 2, "a": 1}
+  - name: "absent members are omitted, null members are kept"
+    parameters: {"fields": ["a", "z"]}
+    inputs:
+      in:
+        values:
+          - {"a": 1}
+          - {"z": 0}
+          - {"a": null, "z": 2}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": 1}
+            - {"z": 0}
+            - {"a": null, "z": 2}
+  - name: "no listed member present yields an empty object"
+    parameters: {"fields": ["x"]}
+    inputs:
+      in:
+        values:
+          - {"a": 1, "b": 2}
+    expect:
+      outputs:
+        out:
+          values:
+            - {}
+  - name: "nested values are kept whole"
+    parameters: {"fields": ["a"]}
+    inputs:
+      in:
+        values:
+          - {"a": {"deep": [1, 2]}, "b": 2}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": {"deep": [1, 2]}}
+  - name: "a non-object item fails the run"
+    parameters: {"fields": ["a"]}
+    inputs:
+      in:
+        values:
+          - {"a": 1}
+          - 5
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+  - name: "duplicate names in fields are E_PARAM"
+    parameters: {"fields": ["a", "a"]}
+    inputs:
+      in:
+        values:
+          - {"a": 1}
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

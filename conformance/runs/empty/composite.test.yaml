@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Empty required stream through a composite (two nodes).
+spec: openflange.org/test/v0.1
+pipe: ../email
+tests:
+  - name: "composite pipe: empty in, empty out, status completed"
+    inputs:
+      email:
+        values: []
+    expect:
+      outputs:
+        email:
+          values: []
+          count: 0

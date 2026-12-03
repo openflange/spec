@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:validate-schema (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:validate-schema
+tests:
+  - name: "valid items pass unchanged; invalid items are wrapped as {item, errors} on rejected"
+    parameters: {"schema": {"type": "object", "required": ["id"], "properties": {"id": {"type": "integer"}, "email": {"type": "string", "format": "email"}}}}
+    inputs:
+      in:
+        values:
+          - {"id": 1}
+          - {"id": "x"}
+          - {"name": "n"}
+          - {"id": 2, "extra": true}
+          - "scalar"
+    expect:
+      outputs:
+        valid:
+          values:
+            - {"id": 1}
+            - {"id": 2, "extra": true}
+        rejected:
+          count: 3
+          schema: {"type": "object", "required": ["item", "errors"], "properties": {"errors": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["path", "message"], "properties": {"path": {"type": "string"}, "message": {"type": "string"}}}}}}
+  - name: "the wrapper carries the original item"
+    parameters: {"schema": {"type": "object", "required": ["id"], "properties": {"id": {"type": "integer"}, "email": {"type": "string", "format": "email"}}}}
+    inputs:
+      in:
+        values:
+          - {"id": "x"}
+    expect:
+      outputs:
+        valid:
+          values: []
+          count: 0
+        rejected:
+          count: 1
+          schema: {"type": "object", "required": ["item", "errors"], "properties": {"item": {"const": {"id": "x"}}}}
+  - name: "format keywords are annotations and never reject in v0.1"
+    parameters: {"schema": {"type": "object", "required": ["id"], "properties": {"id": {"type": "integer"}, "email": {"type": "string", "format": "email"}}}}
+    inputs:
+      in:
+        values:
+          - {"id": 1, "email": "not-an-email"}
+    expect:
+      outputs:
+        valid:
+          values:
+            - {"id": 1, "email": "not-an-email"}
+        rejected:
+          values: []
+          count: 0
+  - name: "rejected disabled and all items valid: completes"
+    parameters: {"schema": {"type": "object", "required": ["id"], "properties": {"id": {"type": "integer"}, "email": {"type": "string", "format": "email"}}}}
+    inputs:
+      in:
+        values:
+          - {"id": 1}
+          - {"id": 2}
+    expect:
+      outputs:
+        valid:
+          values:
+            - {"id": 1}
+            - {"id": 2}
+        rejected:
+          disabled: true
+  - name: "rejected disabled and an invalid item: the run fails, nothing is dropped silently"
+    parameters: {"schema": {"type": "object", "required": ["id"], "properties": {"id": {"type": "integer"}, "email": {"type": "string", "format": "email"}}}}
+    inputs:
+      in:
+        values:
+          - {"id": 1}
+          - {"id": "x"}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+      outputs:
+        rejected:
+          disabled: true
+  - name: "the empty schema accepts everything"
+    parameters: {"schema": {}}
+    inputs:
+      in:
+        values:
+          - 1
+          - "a"
+          - null
+    expect:
+      outputs:
+        valid:
+          values:
+            - 1
+            - "a"
+            - null
+        rejected:
+          values: []
+          count: 0
+  - name: "a schema that is not a valid JSON Schema is E_PARAM"
+    parameters: {"schema": {"type": "no-such-type"}}
+    inputs:
+      in:
+        values:
+          - 1
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

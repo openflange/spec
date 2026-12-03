@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+# Empty required stream into std:window.
+spec: openflange.org/test/v0.1
+pipe: std:window
+tests:
+  - name: "std:window emits no frame for an empty stream (no empty windows, no end marker)"
+    parameters: {"size": 3}
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "partitioned sliding window on an empty stream"
+    parameters: {"size": 3, "step": 1, "partitionBy": "item[\"k\"]"}
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0

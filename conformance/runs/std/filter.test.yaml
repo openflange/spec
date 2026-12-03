@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:filter (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:filter
+tests:
+  - name: "keeps matching items, routes the rest to rejected"
+    parameters: {"expr": "item % 2 == 0"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+    expect:
+      outputs:
+        out:
+          values:
+            - 2
+            - 4
+        rejected:
+          values:
+            - 1
+            - 3
+  - name: "expression over record members"
+    parameters: {"expr": "item[\"status\"] == \"active\" and item[\"age\"] >= 18"}
+    inputs:
+      in:
+        values:
+          - {"status": "active", "age": 30}
+          - {"status": "active", "age": 17}
+          - {"status": "closed", "age": 40}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"status": "active", "age": 30}
+        rejected:
+          values:
+            - {"status": "active", "age": 17}
+            - {"status": "closed", "age": 40}
+  - name: "the result is interpreted with Starlark truthiness"
+    parameters: {"expr": "item"}
+    inputs:
+      in:
+        values:
+          - 0
+          - 1
+          - ""
+          - "x"
+          - []
+          - [0]
+          - null
+          - {}
+          - {"a": 1}
+          - false
+          - true
+          - 0.0
+          - 2.5
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - "x"
+            - [0]
+            - {"a": 1}
+            - true
+            - 2.5
+        rejected:
+          values:
+            - 0
+            - ""
+            - []
+            - null
+            - {}
+            - false
+            - 0.0
+  - name: "everything matches"
+    parameters: {"expr": "True"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+        rejected:
+          values: []
+          count: 0
+  - name: "nothing matches"
+    parameters: {"expr": "False"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+        rejected:
+          values:
+            - 1
+            - 2
+            - 3
+  - name: "an evaluation error fails the run"
+    description: "\"two\" % 2 raises in Starlark."
+    parameters: {"expr": "item % 2 == 0"}
+    inputs:
+      in:
+        values:
+          - 1
+          - "two"
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}

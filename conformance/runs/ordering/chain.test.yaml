@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# Per-stream ordering across nodes (pipeline spec, stream semantics).
+# Input: the integers 0..4999, one per line.
+spec: openflange.org/test/v0.1
+pipe: ./chain/pipeline.yaml
+tests:
+  - name: "order is preserved across three nodes and many transport batches"
+    description: "5000 items exceed the default batch size (256) many times over; the output must be in input order."
+    inputs:
+      in:
+        file: "data/in-5000.ndjson"
+    expect:
+      outputs:
+        out:
+          file: "data/expected-chain.ndjson"
+          ordered: true
+          count: 4185

@@ -1,0 +1,13 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  parse:
+    pipe: std:json-parse
+    inputs:
+      in: {from: inputs.text}
+  format:
+    pipe: std:json-format
+    inputs:
+      in: {from: parse.outputs.out}
+outputs:
+  text:
+    from: format.outputs.out

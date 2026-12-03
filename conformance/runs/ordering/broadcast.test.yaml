@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Broadcast: one producer, several consumers, order kept on every branch.
+# Input: the integers 0..2999, one per line.
+spec: openflange.org/test/v0.1
+pipe: ./broadcast/pipeline.yaml
+tests:
+  - name: "every consumer of a broadcast output sees all items in order"
+    description: "The producer runs once (each value appears exactly once on `all`); both branches keep the relative order."
+    inputs:
+      in:
+        file: "data/in-3000.ndjson"
+    expect:
+      outputs:
+        all:
+          file: "data/expected-all.ndjson"
+          count: 3000
+        even:
+          file: "data/expected-even.ndjson"
+          count: 1500
+        odd:
+          file: "data/expected-odd.ndjson"
+          count: 1500

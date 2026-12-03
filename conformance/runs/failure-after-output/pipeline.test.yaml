@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Failure after output inside a two-node pipeline with a broadcast branch.
+spec: openflange.org/test/v0.1
+pipe: ./pipeline/pipeline.yaml
+tests:
+  - name: "without the marker the pipeline completes"
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+    expect:
+      outputs:
+        out:
+          values:
+            - "A"
+            - "B"
+        seen:
+          values:
+            - "A"
+            - "B"
+  - name: "a failing downstream node fails the whole run"
+    description: "The guard node fails; the run fails fast, the upstream node is cancelled, and the broadcast branch `seen` holds partial output that is not rolled back."
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+          - "boom"
+          - "c"
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+      outputs:
+        out:
+          schema: {"enum": ["A", "B"]}
+        seen:
+          schema: {"enum": ["A", "B", "BOOM", "C"]}

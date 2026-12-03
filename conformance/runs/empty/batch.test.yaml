@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# Empty required stream into std:batch.
+spec: openflange.org/test/v0.1
+pipe: std:batch
+tests:
+  - name: "std:batch never emits an empty array"
+    parameters: {"size": 10}
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0

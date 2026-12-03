@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# std:json-parse -> std:json-format through a composite with text ports.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "compact NDJSON survives parse then format byte for byte"
+    description: "Includes an integer beyond 64 bits and a 34-digit decimal: number literals are preserved."
+    inputs:
+      text:
+        text: "{\"id\":1,\"big\":12345678901234567890123,\"dec\":0.1000000000000000055511151231257827,\"s\":\"x y\",\"nested\":{\"z\":[true,null,-5]}}\n[18446744073709551616,\"two\"]\n\"plain\"\n"
+    expect:
+      outputs:
+        text:
+          file: "expected.ndjson"
+  - name: "whitespace is normalised to compact form and the final newline is added"
+    inputs:
+      text:
+        text: "{ \"a\" : 1 }\n[ 1 , 2 ]"
+    expect:
+      outputs:
+        text:
+          file: "expected-compact.ndjson"

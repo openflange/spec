@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+# Empty required stream through a broadcast.
+spec: openflange.org/test/v0.1
+pipe: ../email/branching
+tests:
+  - name: "broadcast of an empty stream completes on every branch"
+    inputs:
+      email:
+        values: []
+    expect:
+      outputs:
+        masked:
+          values: []
+          count: 0
+        normalized:
+          values: []
+          count: 0
+        rejected:
+          values: []
+          count: 0

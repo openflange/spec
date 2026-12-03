@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:limit (std specification v0.1).
+# After `count` items the output completes; the run status is completed, not cancelled.
+spec: openflange.org/test/v0.1
+pipe: std:limit
+tests:
+  - name: "emits the first count items"
+    parameters: {"count": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+  - name: "count 0 yields an empty output and still completes"
+    parameters: {"count": 0}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "count greater than the stream length passes everything"
+    parameters: {"count": 10}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+  - name: "count equal to the stream length"
+    parameters: {"count": 3}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+  - name: "empty input"
+    parameters: {"count": 5}
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "negative count is E_PARAM"
+    parameters: {"count": -1}
+    inputs:
+      in:
+        values:
+          - 1
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

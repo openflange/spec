@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: Apache-2.0
+# Optional INPUT port: disconnected versus connected versus connected-empty.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "optional input explicitly disconnected contributes no items"
+    inputs:
+      main:
+        values:
+          - 1
+          - 2
+          - 3
+      extra:
+        disconnected: true
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+  - name: "optional input not listed is disconnected"
+    inputs:
+      main:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+  - name: "optional input connected is concatenated after main"
+    inputs:
+      main:
+        values:
+          - 1
+          - 2
+          - 3
+      extra:
+        values:
+          - 4
+          - 5
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+  - name: "optional input connected but empty (connected-empty) gives the same items"
+    inputs:
+      main:
+        values:
+          - 1
+          - 2
+          - 3
+      extra:
+        values: []
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+  - name: "empty required input with a connected optional input"
+    inputs:
+      main:
+        values: []
+      extra:
+        values:
+          - "only"
+    expect:
+      outputs:
+        out:
+          values:
+            - "only"

@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:csv-decode (std specification v0.1).
+# The input port is of kind text, so inputs are given with `text:`.
+spec: openflange.org/test/v0.1
+pipe: std:csv-decode
+tests:
+  - name: "header row names the members; every value is a string"
+    inputs:
+      in:
+        text: "id,name,score\n1,Alice,9.5\n2,Bob,\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"id": "1", "name": "Alice", "score": "9.5"}
+            - {"id": "2", "name": "Bob", "score": ""}
+  - name: "quoted fields: delimiter, doubled quotes and line breaks"
+    inputs:
+      in:
+        text: "name,note\n\"Smith, John\",\"said \"\"hi\"\"\"\n\"multi\nline\",plain\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"name": "Smith, John", "note": "said \"hi\""}
+            - {"name": "multi\nline", "note": "plain"}
+  - name: "CRLF row endings"
+    inputs:
+      in:
+        text: "a,b\r\n1,2\r\n3,4\r\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": "1", "b": "2"}
+            - {"a": "3", "b": "4"}
+  - name: "header false: rows become arrays of strings"
+    parameters: {"header": false}
+    inputs:
+      in:
+        text: "1,2\n3,4\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - ["1", "2"]
+            - ["3", "4"]
+  - name: "header false with fields: fields names the members"
+    parameters: {"header": false, "fields": ["x", "y"]}
+    inputs:
+      in:
+        text: "1,2\n3,4\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"x": "1", "y": "2"}
+            - {"x": "3", "y": "4"}
+  - name: "custom delimiter"
+    parameters: {"delimiter": ";"}
+    inputs:
+      in:
+        text: "a;b\n1,5;2\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": "1,5", "b": "2"}
+  - name: "tab delimiter"
+    parameters: {"delimiter": "\t"}
+    inputs:
+      in:
+        text: "a\tb\n1\t2\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": "1", "b": "2"}
+  - name: "empty fields are empty strings; no type inference; whitespace is kept"
+    inputs:
+      in:
+        text: "a,b,c\n,\"\", x \ntrue,null,007\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": "", "b": "", "c": " x "}
+            - {"a": "true", "b": "null", "c": "007"}
+  - name: "a leading UTF-8 byte order mark is discarded"
+    inputs:
+      in:
+        text: "\ufeffa,b\n1,2\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": "1", "b": "2"}
+  - name: "non-ASCII text"
+    inputs:
+      in:
+        text: "name,city\nZo\u00eb,Krak\u00f3w\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"name": "Zoë", "city": "Kraków"}
+  - name: "header row only: no records"
+    inputs:
+      in:
+        text: "a,b\n"
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "empty text: no records"
+    inputs:
+      in:
+        text: ""
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "a row with too few fields fails with E_FORMAT"
+    inputs:
+      in:
+        text: "a,b\n1,2\n3\n"
+    expect:
+      status: failed
+      error: {"code": "E_FORMAT"}
+  - name: "a row with too many fields fails with E_FORMAT"
+    inputs:
+      in:
+        text: "a,b\n1,2,3\n"
+    expect:
+      status: failed
+      error: {"code": "E_FORMAT"}
+  - name: "duplicate header names fail with E_FORMAT"
+    inputs:
+      in:
+        text: "a,a\n1,2\n"
+    expect:
+      status: failed
+      error: {"code": "E_FORMAT"}
+  - name: "an empty header name fails with E_FORMAT"
+    inputs:
+      in:
+        text: "a,,c\n1,2,3\n"
+    expect:
+      status: failed
+      error: {"code": "E_FORMAT"}
+  - name: "header false with fields: a ragged row fails with E_FORMAT"
+    parameters: {"header": false, "fields": ["x", "y"]}
+    inputs:
+      in:
+        text: "1,2\n3\n"
+    expect:
+      status: failed
+      error: {"code": "E_FORMAT"}

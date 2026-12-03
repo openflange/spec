@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:skip (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:skip
+tests:
+  - name: "discards the first count items"
+    parameters: {"count": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+    expect:
+      outputs:
+        out:
+          values:
+            - 3
+            - 4
+            - 5
+  - name: "count 0 passes everything"
+    parameters: {"count": 0}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+  - name: "count greater than the stream length yields an empty output"
+    parameters: {"count": 10}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "count of the wrong type is E_PARAM"
+    parameters: {"count": "2"}
+    inputs:
+      in:
+        values:
+          - 1
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

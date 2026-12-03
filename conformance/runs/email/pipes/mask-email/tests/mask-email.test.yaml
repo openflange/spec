@@ -1,0 +1,354 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for the `mask-email` pipe of the email reference fixture
+# (contract baseline section 10). Every declared output is connected unless
+# marked `disabled: true`. The `reason` strings are those of mask.star in this
+# directory; they are part of this fixture, not of the specification.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "baseline vectors with default parameters"
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "ab@x.io"
+          - "ünïcödé@example.com"
+    expect:
+      outputs:
+        email:
+          values:
+            - "a***e@example.com"
+            - "**@x.io"
+            - "ü*****é@example.com"
+        rejected:
+          values: []
+          count: 0
+  - name: "case and domain are preserved unchanged"
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+    expect:
+      outputs:
+        email:
+          values:
+            - "A***e@Example.COM"
+        rejected:
+          values: []
+          count: 0
+  - name: "short local parts are masked entirely (L <= first + last)"
+    description: "L=1 and L=2 are fully replaced; L=3 is the first length that keeps both edges."
+    inputs:
+      email:
+        values:
+          - "a@x.io"
+          - "ab@x.io"
+          - "abc@x.io"
+    expect:
+      outputs:
+        email:
+          values:
+            - "*@x.io"
+            - "**@x.io"
+            - "a*c@x.io"
+        rejected:
+          values: []
+          count: 0
+  - name: "preserveFirst 0 and preserveLast 0 mask the whole local part"
+    parameters: {"preserveFirst": 0, "preserveLast": 0}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "a@x.io"
+    expect:
+      outputs:
+        email:
+          values:
+            - "*****@example.com"
+            - "*@x.io"
+        rejected:
+          values: []
+          count: 0
+  - name: "preserveFirst 2, preserveLast 0"
+    parameters: {"preserveFirst": 2, "preserveLast": 0}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      outputs:
+        email:
+          values:
+            - "al***@example.com"
+        rejected:
+          values: []
+          count: 0
+  - name: "preserveFirst 0, preserveLast 2"
+    parameters: {"preserveFirst": 0, "preserveLast": 2}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      outputs:
+        email:
+          values:
+            - "***ce@example.com"
+        rejected:
+          values: []
+          count: 0
+  - name: "local part exactly first + last long is masked entirely"
+    description: "alice has L=5=3+2 and is fully masked; alicia has L=6 and keeps its edges."
+    parameters: {"preserveFirst": 3, "preserveLast": 2}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "alicia@example.com"
+    expect:
+      outputs:
+        email:
+          values:
+            - "*****@example.com"
+            - "ali*ia@example.com"
+        rejected:
+          values: []
+          count: 0
+  - name: "upper bounds preserveFirst 8 and preserveLast 8"
+    parameters: {"preserveFirst": 8, "preserveLast": 8}
+    inputs:
+      email:
+        values:
+          - "abcdefghijklmnopq@example.com"
+          - "abcdefghijklmnop@example.com"
+    expect:
+      outputs:
+        email:
+          values:
+            - "abcdefgh*jklmnopq@example.com"
+            - "****************@example.com"
+        rejected:
+          values: []
+          count: 0
+  - name: "custom multi-byte character (U+2022)"
+    parameters: {"character": "•"}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "ünïcödé@example.com"
+    expect:
+      outputs:
+        email:
+          values:
+            - "a•••e@example.com"
+            - "ü•••••é@example.com"
+        rejected:
+          values: []
+          count: 0
+  - name: "custom character outside the BMP is one code point (U+1F642)"
+    parameters: {"character": "🙂"}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      outputs:
+        email:
+          values:
+            - "a🙂🙂🙂e@example.com"
+        rejected:
+          values: []
+          count: 0
+  - name: "lengths are counted in code points, not bytes or UTF-16 units"
+    inputs:
+      email:
+        values:
+          - "日本語テスト@example.jp"
+          - "🙂🙂🙂🙂@example.com"
+    expect:
+      outputs:
+        email:
+          values:
+            - "日****ト@example.jp"
+            - "🙂**🙂@example.com"
+        rejected:
+          values: []
+          count: 0
+  - name: "invalid inputs are routed to rejected with a reason and are never masked"
+    description: "Covers: no @, empty string, two @, empty local part, empty domain, both empty, whitespace (space, tab, leading), and non-string values."
+    inputs:
+      email:
+        values:
+          - "no-at-sign"
+          - ""
+          - "a@b@c.io"
+          - "@example.com"
+          - "alice@"
+          - "@"
+          - "al ice@example.com"
+          - "alice@exam\tple.com"
+          - " alice@example.com"
+          - 42
+          - null
+          - true
+          - ["a@b.c"]
+          - {"email": "a@b.c"}
+    expect:
+      outputs:
+        email:
+          values: []
+          count: 0
+        rejected:
+          values:
+            - {"value": "no-at-sign", "reason": "expected exactly one @"}
+            - {"value": "", "reason": "expected exactly one @"}
+            - {"value": "a@b@c.io", "reason": "expected exactly one @"}
+            - {"value": "@example.com", "reason": "empty local part"}
+            - {"value": "alice@", "reason": "empty domain"}
+            - {"value": "@", "reason": "empty local part"}
+            - {"value": "al ice@example.com", "reason": "contains whitespace"}
+            - {"value": "alice@exam\tple.com", "reason": "contains whitespace"}
+            - {"value": " alice@example.com", "reason": "contains whitespace"}
+            - {"value": 42, "reason": "not a string"}
+            - {"value": null, "reason": "not a string"}
+            - {"value": true, "reason": "not a string"}
+            - {"value": ["a@b.c"], "reason": "not a string"}
+            - {"value": {"email": "a@b.c"}, "reason": "not a string"}
+  - name: "valid and invalid items interleaved keep their order on each output"
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "nope"
+          - "bob@example.org"
+          - 7
+          - "carol@example.net"
+    expect:
+      outputs:
+        email:
+          values:
+            - "a***e@example.com"
+            - "b*b@example.org"
+            - "c***l@example.net"
+        rejected:
+          values:
+            - {"value": "nope", "reason": "expected exactly one @"}
+            - {"value": 7, "reason": "not a string"}
+  - name: "invalid input with rejected not connected fails the run"
+    description: "Errors are never silently dropped: emitting to a disabled output is E_RUNTIME."
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "nope"
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+      outputs:
+        rejected:
+          disabled: true
+  - name: "valid input with rejected not connected completes"
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@example.org"
+    expect:
+      outputs:
+        email:
+          values:
+            - "a***e@example.com"
+            - "b*b@example.org"
+        rejected:
+          disabled: true
+  - name: "empty required stream is valid"
+    inputs:
+      email:
+        values: []
+    expect:
+      outputs:
+        email:
+          values: []
+          count: 0
+        rejected:
+          values: []
+          count: 0
+  - name: "preserveFirst above its maximum (9) is E_PARAM"
+    description: "Parameter validation happens before the run starts; it is reported as status failed with the validation code."
+    parameters: {"preserveFirst": 9}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "preserveLast below its minimum (-1) is E_PARAM"
+    description: "Parameter validation happens before the run starts; it is reported as status failed with the validation code."
+    parameters: {"preserveLast": -1}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "preserveFirst of the wrong type (string) is E_PARAM"
+    description: "Parameter validation happens before the run starts; it is reported as status failed with the validation code."
+    parameters: {"preserveFirst": "1"}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "preserveLast that is not an integer (1.5) is E_PARAM"
+    description: "Parameter validation happens before the run starts; it is reported as status failed with the validation code."
+    parameters: {"preserveLast": 1.5}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "character of the wrong type (number) is E_PARAM"
+    description: "Parameter validation happens before the run starts; it is reported as status failed with the validation code."
+    parameters: {"character": 5}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "unknown parameter is E_PARAM"
+    description: "Parameter validation happens before the run starts; it is reported as status failed with the validation code."
+    parameters: {"preserveMiddle": 1}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "character with two code points fails"
+    description: "The v0.1 parameter model cannot express 'exactly one code point', so the implementation rejects the value with fail() when the first item is processed. No error code is asserted: a runner may report E_RUNTIME (implementation failure) and a future manifest revision may make this E_PARAM."
+    parameters: {"character": "**"}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed
+  - name: "empty character fails"
+    description: "The v0.1 parameter model cannot express 'exactly one code point', so the implementation rejects the value with fail() when the first item is processed. No error code is asserted: a runner may report E_RUNTIME (implementation failure) and a future manifest revision may make this E_PARAM."
+    parameters: {"character": ""}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed

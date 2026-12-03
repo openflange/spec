@@ -1,0 +1,207 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:cast (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:cast
+tests:
+  - name: "casts each listed member and leaves the others alone"
+    parameters: {"fields": {"n": "integer", "s": "string", "x": "number", "b": "boolean"}}
+    inputs:
+      in:
+        values:
+          - {"n": "42", "s": 7, "x": "1.5", "b": "true", "other": "keep"}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"n": 42, "s": "7", "x": 1.5, "b": true, "other": "keep"}
+        rejected:
+          values: []
+          count: 0
+  - name: "values already of the target type are unchanged"
+    parameters: {"fields": {"n": "integer", "s": "string", "x": "number", "b": "boolean"}}
+    inputs:
+      in:
+        values:
+          - {"n": 5, "s": "already", "x": 2, "b": false}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"n": 5, "s": "already", "x": 2, "b": false}
+  - name: "null and absent members are left as they are"
+    parameters: {"fields": {"n": "integer", "s": "string", "x": "number", "b": "boolean"}}
+    inputs:
+      in:
+        values:
+          - {"n": null, "x": null}
+          - {"other": 1}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"n": null, "x": null}
+            - {"other": 1}
+  - name: "integer: zero fractional part and signed digit strings are accepted"
+    parameters: {"fields": {"n": "integer"}}
+    inputs:
+      in:
+        values:
+          - {"n": 3.0}
+          - {"n": "-17"}
+          - {"n": "+7"}
+          - {"n": "007"}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"n": 3}
+            - {"n": -17}
+            - {"n": 7}
+            - {"n": 7}
+  - name: "string: booleans and numbers become their literals"
+    parameters: {"fields": {"s": "string"}}
+    inputs:
+      in:
+        values:
+          - {"s": true}
+          - {"s": false}
+          - {"s": 12}
+          - {"s": ""}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"s": "true"}
+            - {"s": "false"}
+            - {"s": "12"}
+            - {"s": ""}
+  - name: "number: JSON number literals in strings are accepted"
+    parameters: {"fields": {"x": "number"}}
+    inputs:
+      in:
+        values:
+          - {"x": "-2.5e3"}
+          - {"x": "0"}
+          - {"x": 7}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"x": -2500.0}
+            - {"x": 0}
+            - {"x": 7}
+  - name: "boolean: only the strings true and false are accepted"
+    parameters: {"fields": {"b": "boolean"}}
+    inputs:
+      in:
+        values:
+          - {"b": "true"}
+          - {"b": "false"}
+          - {"b": true}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"b": true}
+            - {"b": false}
+            - {"b": true}
+  - name: "conversions are exact: big integers, long decimals and number literals"
+    description: "File based: \"12345678901234567890123\" becomes that integer exactly; a number cast to string keeps its literal (1.50 stays \"1.50\")."
+    parameters: {"fields": {"n": "integer", "x": "number", "s": "string", "t": "string"}}
+    inputs:
+      in:
+        file: "data/cast-exact-in.ndjson"
+    expect:
+      outputs:
+        out:
+          file: "data/cast-exact-out.ndjson"
+  - name: "onError reject: un-castable items go to rejected wrapped as {item, errors}"
+    description: "The message texts are not portable, so rejected is asserted structurally."
+    parameters: {"fields": {"n": "integer"}, "onError": "reject"}
+    inputs:
+      in:
+        values:
+          - {"n": "1"}
+          - {"n": "abc"}
+          - {"n": "2"}
+          - {"n": true}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"n": 1}
+            - {"n": 2}
+        rejected:
+          count: 2
+          schema: {"type": "object", "required": ["item", "errors"], "properties": {"item": {"type": "object"}, "errors": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["field", "message"], "properties": {"field": {"type": "string"}, "message": {"type": "string"}}}}}}
+  - name: "what is not castable: whitespace, leading plus on numbers, fractions to integer, other spellings of booleans"
+    parameters: {"fields": {"i": "integer", "x": "number", "b": "boolean"}, "onError": "reject"}
+    inputs:
+      in:
+        values:
+          - {"i": " 42"}
+          - {"x": "+1.5"}
+          - {"i": 3.5}
+          - {"b": "TRUE"}
+          - {"b": 1}
+          - {"i": "7"}
+          - {"x": "0x10"}
+          - {"i": "1e3"}
+          - {"b": "yes"}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"i": 7}
+        rejected:
+          count: 8
+          schema: {"type": "object", "required": ["item", "errors"], "properties": {"item": {"type": "object"}, "errors": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["field", "message"], "properties": {"field": {"type": "string"}, "message": {"type": "string"}}}}}}
+  - name: "the rejected wrapper carries the whole original item and names the member"
+    parameters: {"fields": {"n": "integer"}, "onError": "reject"}
+    inputs:
+      in:
+        values:
+          - {"n": "1", "keep": [1, 2]}
+          - {"n": "x", "keep": {"a": 1}}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"n": 1, "keep": [1, 2]}
+        rejected:
+          count: 1
+          schema: {"type": "object", "required": ["item", "errors"], "properties": {"item": {"const": {"n": "x", "keep": {"a": 1}}}, "errors": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "object", "required": ["field", "message"], "properties": {"field": {"const": "n"}}}}}}
+  - name: "default onError fail: an un-castable member fails the run"
+    parameters: {"fields": {"n": "integer"}}
+    inputs:
+      in:
+        values:
+          - {"n": "1"}
+          - {"n": "abc"}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+      outputs:
+        rejected:
+          count: 0
+  - name: "onError reject with rejected not connected fails the run"
+    parameters: {"fields": {"n": "integer"}, "onError": "reject"}
+    inputs:
+      in:
+        values:
+          - {"n": "abc"}
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+      outputs:
+        rejected:
+          disabled: true
+  - name: "an onError value outside the enum is E_PARAM"
+    parameters: {"fields": {"n": "integer"}, "onError": "ignore"}
+    inputs:
+      in:
+        values:
+          - {"n": "1"}
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

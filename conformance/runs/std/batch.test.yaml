@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:batch (std specification v0.1).
+spec: openflange.org/test/v0.1
+pipe: std:batch
+tests:
+  - name: "groups consecutive items; the final shorter batch is emitted"
+    parameters: {"size": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+    expect:
+      outputs:
+        out:
+          values:
+            - [1, 2]
+            - [3, 4]
+            - [5]
+  - name: "exact multiple: no extra empty batch"
+    parameters: {"size": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+    expect:
+      outputs:
+        out:
+          values:
+            - [1, 2]
+            - [3, 4]
+  - name: "size 1"
+    parameters: {"size": 1}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+    expect:
+      outputs:
+        out:
+          values:
+            - ["a"]
+            - ["b"]
+  - name: "size larger than the stream"
+    parameters: {"size": 100}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+    expect:
+      outputs:
+        out:
+          values:
+            - [1, 2]
+  - name: "items of any JSON type, including null and arrays"
+    parameters: {"size": 2}
+    inputs:
+      in:
+        values:
+          - {"a": 1}
+          - [2]
+          - null
+    expect:
+      outputs:
+        out:
+          values:
+            - [{"a": 1}, [2]]
+            - [null]
+  - name: "size 0 is E_PARAM"
+    parameters: {"size": 0}
+    inputs:
+      in:
+        values:
+          - 1
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

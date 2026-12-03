@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:split (std specification v0.1).
+# Both outputs are required; the test harness connects both.
+spec: openflange.org/test/v0.1
+pipe: std:split
+tests:
+  - name: "routes by a boolean expression"
+    parameters: {"expr": "item[\"n\"] > 2"}
+    inputs:
+      in:
+        values:
+          - {"n": 1}
+          - {"n": 3}
+          - {"n": 2}
+          - {"n": 5}
+    expect:
+      outputs:
+        matched:
+          values:
+            - {"n": 3}
+            - {"n": 5}
+        unmatched:
+          values:
+            - {"n": 1}
+            - {"n": 2}
+  - name: "truthiness decides"
+    parameters: {"expr": "item"}
+    inputs:
+      in:
+        values:
+          - 0
+          - "a"
+          - ""
+          - 3
+    expect:
+      outputs:
+        matched:
+          values:
+            - "a"
+            - 3
+        unmatched:
+          values:
+            - 0
+            - ""
+  - name: "everything matched leaves unmatched empty"
+    parameters: {"expr": "True"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+    expect:
+      outputs:
+        matched:
+          values:
+            - 1
+            - 2
+        unmatched:
+          values: []
+          count: 0
+  - name: "empty input completes both outputs"
+    parameters: {"expr": "True"}
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        matched:
+          values: []
+          count: 0
+        unmatched:
+          values: []
+          count: 0

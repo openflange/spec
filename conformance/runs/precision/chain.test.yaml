@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Inputs and expected outputs are NDJSON files because YAML tooling commonly
+# rounds such literals. Items compare by exact decimal value: a runner that
+# routes a number through float64 or int64 fails these tests.
+spec: openflange.org/test/v0.1
+pipe: ./chain/pipeline.yaml
+tests:
+  - name: "numbers survive a chain of std pipes and the edges between them"
+    description: "Items are wrapped into arrays by std:batch and unwrapped again; every edge between nodes must preserve number literals too."
+    inputs:
+      in:
+        file: "data/records.ndjson"
+    expect:
+      outputs:
+        out:
+          file: "data/records.ndjson"

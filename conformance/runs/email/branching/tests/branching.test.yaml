@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for `normalize-and-mask-email-branching`: broadcast of
+# lowercase.outputs.text to the mask node and to the pipeline output
+# `normalized`, with mask.outputs.rejected as an optional pipeline output.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "one producer, two consumers: masked and normalized both receive every item"
+    description: "lowercase runs once and its output is broadcast; both outputs keep the input order."
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+          - "Bob@Example.ORG"
+    expect:
+      outputs:
+        masked:
+          values:
+            - "a***e@example.com"
+            - "b*b@example.org"
+        normalized:
+          values:
+            - "alice@example.com"
+            - "bob@example.org"
+        rejected:
+          values: []
+          count: 0
+  - name: "rejected items are routed through the optional pipeline output"
+    description: "normalized carries every lower-cased item, including the ones mask-email rejects."
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+          - "Not-An-Email"
+          - "Ünïcödé@Example.com"
+          - "TWO@AT@x.io"
+    expect:
+      outputs:
+        masked:
+          values:
+            - "a***e@example.com"
+            - "ü*****é@example.com"
+        normalized:
+          values:
+            - "alice@example.com"
+            - "not-an-email"
+            - "ünïcödé@example.com"
+            - "two@at@x.io"
+        rejected:
+          values:
+            - {"value": "not-an-email", "reason": "expected exactly one @"}
+            - {"value": "two@at@x.io", "reason": "expected exactly one @"}
+  - name: "with rejected disabled an invalid address fails the run"
+    description: "Disabling the optional pipeline output disables mask.outputs.rejected inside the composite."
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+          - "Not-An-Email"
+          - "Ünïcödé@Example.com"
+          - "TWO@AT@x.io"
+    expect:
+      status: failed
+      error: {"code": "E_RUNTIME"}
+      outputs:
+        rejected:
+          disabled: true
+        normalized:
+          schema: {"type": "string"}
+  - name: "with rejected disabled and only valid input the run completes"
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+          - "AB@X.IO"
+    expect:
+      outputs:
+        masked:
+          values:
+            - "a***e@example.com"
+            - "**@x.io"
+        normalized:
+          values:
+            - "alice@example.com"
+            - "ab@x.io"
+        rejected:
+          disabled: true
+  - name: "parameters reach the mask node"
+    parameters: {"character": "x", "preserveFirst": 0, "preserveLast": 1}
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+    expect:
+      outputs:
+        masked:
+          values:
+            - "xxxxe@example.com"
+        normalized:
+          values:
+            - "alice@example.com"
+  - name: "empty required stream is valid on every branch"
+    inputs:
+      email:
+        values: []
+    expect:
+      outputs:
+        masked:
+          values: []
+          count: 0
+        normalized:
+          values: []
+          count: 0
+        rejected:
+          values: []
+          count: 0

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Inputs and expected outputs are NDJSON files because YAML tooling commonly
+# rounds such literals. Items compare by exact decimal value: a runner that
+# routes a number through float64 or int64 fails these tests.
+spec: openflange.org/test/v0.1
+pipe: std:limit
+tests:
+  - name: "limit passes the first items through unchanged"
+    parameters: {"count": 2}
+    inputs:
+      in:
+        file: "data/records.ndjson"
+    expect:
+      outputs:
+        out:
+          file: "data/expected-limit.ndjson"

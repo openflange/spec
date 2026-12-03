@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:merge (std specification v0.1).
+# mode: interleave (default) through a three-input wrapper pipeline.
+spec: openflange.org/test/v0.1
+pipe: ./merge-interleave/pipeline.yaml
+tests:
+  - name: "every item of every input arrives exactly once"
+    description: "Interleaving between inputs is unspecified, so the comparison is unordered (multiset)."
+    inputs:
+      a:
+        values:
+          - 1
+          - 2
+          - 3
+      b:
+        values:
+          - 10
+          - 20
+      c:
+        values:
+          - 100
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+            - 10
+            - 20
+            - 100
+          ordered: false
+          count: 6
+  - name: "a single non-empty input keeps its order"
+    inputs:
+      a:
+        values: []
+      b:
+        values:
+          - "only"
+      c:
+        values: []
+    expect:
+      outputs:
+        out:
+          values:
+            - "only"
+  - name: "each input's relative order is preserved"
+    inputs:
+      a:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+      b:
+        values: []
+      c:
+        values: []
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8

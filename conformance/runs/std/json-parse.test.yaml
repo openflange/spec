@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+# Portable tests for std:json-parse (std specification v0.1).
+# The input port is of kind text, so inputs are given with `text:`.
+spec: openflange.org/test/v0.1
+pipe: std:json-parse
+tests:
+  - name: "one item per line, any JSON value"
+    inputs:
+      in:
+        text: "{\"a\":1}\n[1,2]\n\"s\"\n3\nnull\ntrue\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": 1}
+            - [1, 2]
+            - "s"
+            - 3
+            - null
+            - true
+  - name: "a missing final newline is tolerated on read"
+    inputs:
+      in:
+        text: "1\n2"
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - 2
+  - name: "insignificant whitespace inside a line is allowed"
+    inputs:
+      in:
+        text: "{ \"a\" : 1 , \"b\" : [ 1 , 2 ] }\n"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"a": 1, "b": [1, 2]}
+  - name: "empty text: no items"
+    inputs:
+      in:
+        text: ""
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "a blank line is E_FORMAT"
+    inputs:
+      in:
+        text: "1\n\n2\n"
+    expect:
+      status: failed
+      error: {"code": "E_FORMAT"}
+  - name: "a line that is not valid JSON is E_FORMAT"
+    inputs:
+      in:
+        text: "{\"a\":1}\n{\"a\":\n"
+    expect:
+      status: failed
+      error: {"code": "E_FORMAT"}
+      outputs:
+        out:
+          schema: {"const": {"a": 1}}
+  - name: "a byte order mark is E_FORMAT"
+    inputs:
+      in:
+        text: "\ufeff1\n"
+    expect:
+      status: failed
+      error: {"code": "E_FORMAT"}

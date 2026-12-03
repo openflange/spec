@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+# Optional output of a Starlark script pipe, disconnected.
+spec: openflange.org/test/v0.1
+pipe: ../email/pipes/mask-email
+tests:
+  - name: "script pipe with its optional output disconnected completes on valid input"
+    description: "The implementation receives the enabled-port set before processing; it never needs the disabled port here."
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "ab@x.io"
+    expect:
+      outputs:
+        email:
+          values:
+            - "a***e@example.com"
+            - "**@x.io"
+        rejected:
+          disabled: true

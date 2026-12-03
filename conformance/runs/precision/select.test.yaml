@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Inputs and expected outputs are NDJSON files because YAML tooling commonly
+# rounds such literals. Items compare by exact decimal value: a runner that
+# routes a number through float64 or int64 fails these tests.
+spec: openflange.org/test/v0.1
+pipe: std:select
+tests:
+  - name: "selected members keep their exact numeric values"
+    parameters: {"fields": ["dec", "big", "nested"]}
+    inputs:
+      in:
+        file: "data/records.ndjson"
+    expect:
+      outputs:
+        out:
+          file: "data/expected-select.ndjson"

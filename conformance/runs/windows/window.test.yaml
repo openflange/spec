@@ -1,0 +1,363 @@
+# SPDX-License-Identifier: Apache-2.0
+# std:window (maturity: proposed) — record-count tumbling, sliding and
+# partitioned windows and the window frame format. Requires the `windows`
+# capability; a runner that does not advertise it skips this directory.
+#
+# Frame: {"window": {index, partition, start, end, final, partial}, "items": [...]}
+# index/start/end are per partition and 0-based; final = emitted by the
+# end-of-stream flush; partial = fewer than `size` items.
+spec: openflange.org/test/v0.1
+pipe: std:window
+tests:
+  - name: "tumbling, exact multiple: no partial window"
+    parameters: {"size": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 1, "final": false, "partial": false}, "items": [1, 2]}
+            - {"window": {"index": 1, "partition": null, "start": 2, "end": 3, "final": false, "partial": false}, "items": [3, 4]}
+          count: 2
+  - name: "tumbling with a final partial window"
+    description: "The last window is emitted by the end-of-stream flush with partial: true and final: true."
+    parameters: {"size": 3}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 2, "final": false, "partial": false}, "items": [1, 2, 3]}
+            - {"window": {"index": 1, "partition": null, "start": 3, "end": 5, "final": false, "partial": false}, "items": [4, 5, 6]}
+            - {"window": {"index": 2, "partition": null, "start": 6, "end": 6, "final": true, "partial": true}, "items": [7]}
+          count: 3
+  - name: "tumbling with emitPartial false discards the unfilled window"
+    parameters: {"size": 3, "emitPartial": false}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 2, "final": false, "partial": false}, "items": [1, 2, 3]}
+            - {"window": {"index": 1, "partition": null, "start": 3, "end": 5, "final": false, "partial": false}, "items": [4, 5, 6]}
+          count: 2
+  - name: "explicit step equal to size is tumbling"
+    parameters: {"size": 2, "step": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 1, "final": false, "partial": false}, "items": [1, 2]}
+            - {"window": {"index": 1, "partition": null, "start": 2, "end": 3, "final": false, "partial": false}, "items": [3, 4]}
+            - {"window": {"index": 2, "partition": null, "start": 4, "end": 4, "final": true, "partial": true}, "items": [5]}
+          count: 3
+  - name: "sliding size 3 step 1: every started window is flushed at end of stream"
+    description: "The example of the std specification, section 5.5."
+    parameters: {"size": 3, "step": 1}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+          - "c"
+          - "d"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 2, "final": false, "partial": false}, "items": ["a", "b", "c"]}
+            - {"window": {"index": 1, "partition": null, "start": 1, "end": 3, "final": false, "partial": false}, "items": ["b", "c", "d"]}
+            - {"window": {"index": 2, "partition": null, "start": 2, "end": 3, "final": true, "partial": true}, "items": ["c", "d"]}
+            - {"window": {"index": 3, "partition": null, "start": 3, "end": 3, "final": true, "partial": true}, "items": ["d"]}
+          count: 4
+  - name: "sliding size 3 step 1 with emitPartial false"
+    parameters: {"size": 3, "step": 1, "emitPartial": false}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+          - "c"
+          - "d"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 2, "final": false, "partial": false}, "items": ["a", "b", "c"]}
+            - {"window": {"index": 1, "partition": null, "start": 1, "end": 3, "final": false, "partial": false}, "items": ["b", "c", "d"]}
+          count: 2
+  - name: "sliding size 4 step 2"
+    description: "Window k covers ordinals 2k..2k+3. Windows 2 and 3 have started but not filled when the stream ends."
+    parameters: {"size": 4, "step": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 3, "final": false, "partial": false}, "items": [1, 2, 3, 4]}
+            - {"window": {"index": 1, "partition": null, "start": 2, "end": 5, "final": false, "partial": false}, "items": [3, 4, 5, 6]}
+            - {"window": {"index": 2, "partition": null, "start": 4, "end": 6, "final": true, "partial": true}, "items": [5, 6, 7]}
+            - {"window": {"index": 3, "partition": null, "start": 6, "end": 6, "final": true, "partial": true}, "items": [7]}
+          count: 4
+  - name: "sliding size 4 step 2, stream ends exactly on a window boundary"
+    parameters: {"size": 4, "step": 2}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 3, "final": false, "partial": false}, "items": [1, 2, 3, 4]}
+            - {"window": {"index": 1, "partition": null, "start": 2, "end": 5, "final": false, "partial": false}, "items": [3, 4, 5, 6]}
+            - {"window": {"index": 2, "partition": null, "start": 4, "end": 5, "final": true, "partial": true}, "items": [5, 6]}
+          count: 3
+  - name: "partitioned tumbling: partitions are isolated, frames appear in fill order"
+    description: "The example of the std specification, section 5.5. index, start and end are per partition."
+    parameters: {"size": 2, "partitionBy": "item[\"k\"]"}
+    inputs:
+      in:
+        values:
+          - {"k": "x", "v": 1}
+          - {"k": "y", "v": 2}
+          - {"k": "x", "v": 3}
+          - {"k": "y", "v": 4}
+          - {"k": "x", "v": 5}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": "x", "start": 0, "end": 1, "final": false, "partial": false}, "items": [{"k": "x", "v": 1}, {"k": "x", "v": 3}]}
+            - {"window": {"index": 0, "partition": "y", "start": 0, "end": 1, "final": false, "partial": false}, "items": [{"k": "y", "v": 2}, {"k": "y", "v": 4}]}
+            - {"window": {"index": 1, "partition": "x", "start": 2, "end": 2, "final": true, "partial": true}, "items": [{"k": "x", "v": 5}]}
+          count: 3
+  - name: "partitioned tumbling: flush visits partitions in order of first appearance"
+    description: "Filled windows are emitted as they fill (a before b). The flush order is b, a, c: first appearance, not key order."
+    parameters: {"size": 2, "partitionBy": "item[\"k\"]"}
+    inputs:
+      in:
+        values:
+          - {"k": "b", "v": 1}
+          - {"k": "a", "v": 2}
+          - {"k": "c", "v": 3}
+          - {"k": "a", "v": 4}
+          - {"k": "a", "v": 5}
+          - {"k": "b", "v": 6}
+          - {"k": "b", "v": 7}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": "a", "start": 0, "end": 1, "final": false, "partial": false}, "items": [{"k": "a", "v": 2}, {"k": "a", "v": 4}]}
+            - {"window": {"index": 0, "partition": "b", "start": 0, "end": 1, "final": false, "partial": false}, "items": [{"k": "b", "v": 1}, {"k": "b", "v": 6}]}
+            - {"window": {"index": 1, "partition": "b", "start": 2, "end": 2, "final": true, "partial": true}, "items": [{"k": "b", "v": 7}]}
+            - {"window": {"index": 1, "partition": "a", "start": 2, "end": 2, "final": true, "partial": true}, "items": [{"k": "a", "v": 5}]}
+            - {"window": {"index": 0, "partition": "c", "start": 0, "end": 0, "final": true, "partial": true}, "items": [{"k": "c", "v": 3}]}
+          count: 5
+  - name: "partitioned sliding size 2 step 1 with interleaved keys"
+    description: "Overlap is per partition: x's windows never contain y's items."
+    parameters: {"size": 2, "step": 1, "partitionBy": "item[\"k\"]"}
+    inputs:
+      in:
+        values:
+          - {"k": "x", "v": 1}
+          - {"k": "y", "v": 10}
+          - {"k": "x", "v": 2}
+          - {"k": "y", "v": 20}
+          - {"k": "x", "v": 3}
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": "x", "start": 0, "end": 1, "final": false, "partial": false}, "items": [{"k": "x", "v": 1}, {"k": "x", "v": 2}]}
+            - {"window": {"index": 0, "partition": "y", "start": 0, "end": 1, "final": false, "partial": false}, "items": [{"k": "y", "v": 10}, {"k": "y", "v": 20}]}
+            - {"window": {"index": 1, "partition": "x", "start": 1, "end": 2, "final": false, "partial": false}, "items": [{"k": "x", "v": 2}, {"k": "x", "v": 3}]}
+            - {"window": {"index": 2, "partition": "x", "start": 2, "end": 2, "final": true, "partial": true}, "items": [{"k": "x", "v": 3}]}
+            - {"window": {"index": 1, "partition": "y", "start": 1, "end": 1, "final": true, "partial": true}, "items": [{"k": "y", "v": 20}]}
+          count: 5
+  - name: "partition values keep their JSON type (integer keys)"
+    parameters: {"size": 2, "partitionBy": "item % 2"}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": 1, "start": 0, "end": 1, "final": false, "partial": false}, "items": [1, 3]}
+            - {"window": {"index": 0, "partition": 0, "start": 0, "end": 1, "final": false, "partial": false}, "items": [2, 4]}
+            - {"window": {"index": 1, "partition": 1, "start": 2, "end": 2, "final": true, "partial": true}, "items": [5]}
+          count: 3
+  - name: "size 1: one complete window per item"
+    parameters: {"size": 1}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+          - "c"
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 0, "final": false, "partial": false}, "items": ["a"]}
+            - {"window": {"index": 1, "partition": null, "start": 1, "end": 1, "final": false, "partial": false}, "items": ["b"]}
+            - {"window": {"index": 2, "partition": null, "start": 2, "end": 2, "final": false, "partial": false}, "items": ["c"]}
+          count: 3
+  - name: "fewer items than size: a single partial window"
+    parameters: {"size": 5}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 1, "final": true, "partial": true}, "items": [1, 2]}
+          count: 1
+  - name: "fewer items than size, sliding: every started window is flushed"
+    parameters: {"size": 3, "step": 1}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+    expect:
+      outputs:
+        out:
+          values:
+            - {"window": {"index": 0, "partition": null, "start": 0, "end": 1, "final": true, "partial": true}, "items": [1, 2]}
+            - {"window": {"index": 1, "partition": null, "start": 1, "end": 1, "final": true, "partial": true}, "items": [2]}
+          count: 2
+  - name: "fewer items than size with emitPartial false: no frames"
+    parameters: {"size": 5, "emitPartial": false}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "empty input: no frames and no end marker"
+    parameters: {"size": 3}
+    inputs:
+      in:
+        values: []
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "step greater than size is E_PARAM"
+    parameters: {"size": 2, "step": 3}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "step 0 is E_PARAM"
+    parameters: {"size": 2, "step": 0}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "size 0 is E_PARAM"
+    parameters: {"size": 0}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "missing size is E_PARAM"
+    parameters: {"step": 1}
+    inputs:
+      in:
+        values:
+          - 1
+          - 2
+          - 3
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}
+  - name: "more partitions than maxPartitions fails with E_RESOURCE"
+    description: "Bounded state: the third partition exceeds the bound; partitions are never evicted silently."
+    parameters: {"size": 2, "partitionBy": "item[\"k\"]", "maxPartitions": 2}
+    inputs:
+      in:
+        values:
+          - {"k": "a", "v": 1}
+          - {"k": "b", "v": 2}
+          - {"k": "c", "v": 3}
+    expect:
+      status: failed
+      error: {"code": "E_RESOURCE"}
