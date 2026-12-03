@@ -42,12 +42,23 @@ stated; window framing and processing-time windows are `proposed`.
     library (`std:` pipes).
   - `openflange.org/test/v0.1` - `specs/test/v0.1.md`: portable test files.
   - `openflange.org/lock/v0.1` - `specs/lock/v0.1.md`: `openflange.lock.yaml`.
+  - `openflange.org/package/v0.1` - `specs/package/v0.1.md`: packages and
+    the `openflange.yaml` index.
+  - `openflange.org/layout/v0.1` - `specs/layout/v0.1.md`:
+    `pipeline.layout.yaml`.
+- Every specification opens with a plain summary, an "At a glance" list,
+  a minimal example and a citation rule, and cross-references other
+  specifications by absolute `https://openflange.org/<name>/v0.1#anchor`
+  URLs (the intended publication addresses; not live).
+- Pipe manifest fields `cardinality` (`one-to-one` | `any`) and
+  `deterministic`, and the definition of a function-like pipe.
 - JSON Schema 2020-12 files under `schemas/`, with `$id`s under
   `https://openflange.org/schemas/`: pipe manifest frontmatter, pipeline,
   layout, lockfile, test file, package index, registry entry, registry
   publisher, registry index, CLI execution configuration, HTTP pipe list,
   pipe definition, session request, session response and session status,
-  run report, execution plan, structured error.
+  run report, execution plan, structured error, window frame, registry
+  facets.
 - Portable conformance fixtures under `conformance/`: valid and invalid
   manifests, valid and invalid pipelines, and runnable cases in the
   portable test format (email fixture, branching, precision passthrough,
@@ -55,7 +66,11 @@ stated; window framing and processing-time windows are `proposed`.
   standard pipes).
 - RFC process (`rfcs/README.md`), RFC template, and
   [RFC 0001: Window framing and count windows](rfcs/0001-window-framing.md)
+  (proposed), and
+  [RFC 0002: Pipes as query-language functions](rfcs/0002-pipes-as-query-functions.md)
   (proposed).
+- `examples/`: transcriptions of the concrete baseline and brief examples,
+  checked against the schemas.
 - `tools/validate.py` and a CI workflow that runs it.
 - Draft governance, contribution, compatibility and brand documents.
 - Licence split: CC BY 4.0 for specifications and documentation,
@@ -65,8 +80,11 @@ stated; window framing and processing-time windows are `proposed`.
 
 - `std/` is empty: the standard library manifests are to be supplied by
   the Go reference implementation.
-- The run fixtures have been checked statically only; they have not yet
-  been executed by a runner.
+- The run fixtures have not yet been executed by an OpenFlange runner. They
+  are checked statically by `tools/validate.py`; see `conformance/README.md`
+  for what was cross-checked and how.
+- The registry's on-disk layout (inGitDB) is being finalised and is not yet
+  specified; the logical model is.
 - Deferred, not specified in v0.1: event-time watermarks, session windows,
   checkpointing and recovery, distributed scheduling, WASM
   implementations, HTTP stream reconnect, dynamic ports.

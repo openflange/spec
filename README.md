@@ -42,6 +42,15 @@ Each specification is versioned independently.
 | Standard library | `openflange.org/std/v0.1` | [specs/std/v0.1.md](specs/std/v0.1.md) |
 | Portable tests | `openflange.org/test/v0.1` | [specs/test/v0.1.md](specs/test/v0.1.md) |
 | Lockfile | `openflange.org/lock/v0.1` | [specs/lock/v0.1.md](specs/lock/v0.1.md) |
+| Package index | `openflange.org/package/v0.1` | [specs/package/v0.1.md](specs/package/v0.1.md) |
+| Pipeline layout | `openflange.org/layout/v0.1` | [specs/layout/v0.1.md](specs/layout/v0.1.md) |
+
+Each identifier is also the address at which the document is intended to be
+published: `https://openflange.org/<name>/v0.1` (and `…/v0.1.md` as raw
+Markdown). **Nothing is published there yet.** Cross-references between the
+specifications are written as those absolute URLs; `tools/validate.py`
+checks that every such link and anchor resolves to a document and heading in
+this repository.
 
 Each document starts with YAML frontmatter (`title`, `spec`, `version`,
 `status`, `updated`, `summary`).
