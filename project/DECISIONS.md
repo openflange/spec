@@ -1,0 +1,16 @@
+# Decision log
+
+Decisions marked **(unguided)** were made by the orchestrator without explicit founder guidance and are open to reversal.
+
+| # | Date | Decision | Why |
+|---|---|---|---|
+| D1 | 2026-12-03 | `CONTRACT-BASELINE.md` resolves the brief's provisional syntax and is the single contract for all work packages. **(unguided in detail)** | The brief requires central coordination of schema changes. |
+| D2 | 2026-12-03 | Port `kind` defaults to `values` when a JSON Schema has a scalar `type`, else `records`. **(unguided)** | Keeps the brief's lowercase fixture valid without extra keys. |
+| D3 | 2026-12-03 | Parameter references use `$param` / `$env` / `$expr`; secrets use `$secret` and are never parameters. **(unguided)** | Unambiguous against literal objects. |
+| D4 | 2026-12-03 | Multiple producers need `std:merge`, whose input `in` is `variadic` (experimental). **(unguided)** | Brief demands explicit merge; static ports otherwise. |
+| D5 | 2026-12-03 | Invalid emails go to an optional `rejected` output; unrouted invalid items fail the run. **(unguided)** | "Record errors are explicitly routed data; unhandled errors fail fast." |
+| D6 | 2026-12-03 | Window framing = one NDJSON line per window with a `window` header object (proposed). **(unguided)** | Simple, testable; RFC 0001 tracks it. |
+| D7 | 2026-12-03 | Public repositories under github.com/openflange, pushed as work progresses. | Founder instruction (chat, 2026-12-03). |
+| D8 | 2026-12-03 | Deploy the three sites to openflange.org/.dev/.com once they build and pass tests. | Founder instruction (chat, 2026-12-03). |
+| D9 | 2026-12-03 | DataTug changes are delivered as draft PRs from wb worktrees, not merged. **(unguided)** | DataTug gates require human SpecScore approval; release is automatic on main. |
+| D10 | 2026-12-03 | DataTug's DuckDB materialisations are called "pipeline datasets" to avoid the existing recordset meaning of "dataset". **(unguided)** | Audit risk 1. |
