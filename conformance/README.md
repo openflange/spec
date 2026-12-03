@@ -100,7 +100,8 @@ A runner that does not implement a capability (`windows`, `arrow`,
 `pipelines/{valid,invalid}/batch-*` cover the declaration, its
 preconditions and the tighten-only rule for node settings. The run
 fixtures use only Starlark scripts; `manifests/valid/batch-executable-proposed`
-is a valid manifest whose delivery needs the **proposed** array framing, so
+is a valid manifest whose delivery needs the **proposed** array framing of
+the CLI specification, so
 a runner without it reports `E_UNSUPPORTED` there and counts the case as
 skipped. Run fixtures pin `batch` per test (Test specification, section
 3.4) to vary the slicing; they never assert where slice boundaries fall,

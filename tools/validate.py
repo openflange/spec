@@ -245,9 +245,9 @@ def manifest_semantic_errors(fm: dict, body: str) -> set[str]:
     if fm.get("cardinality") == "one-to-one" and (len(ins) != 1 or len(outs) != 1 or fm.get("scope", "record") != "record"):
         errs.add("E_MANIFEST")
     if "batch" in fm:
-        # Pipe specification, section 5.7: exactly one non-variadic item-stream input; not expression/pipeline.
+        # Pipe specification, section 5.7: exactly one non-variadic item-stream input; not expression/pipeline/http.
         only = next(iter(ins.values()), None) or {}
-        if (len(ins) != 1 or itype in ("expression", "pipeline") or only.get("variadic")
+        if (len(ins) != 1 or itype in ("expression", "pipeline", "http") or only.get("variadic")
                 or port_kind(only) not in ("records", "values", "windows")):
             errs.add("E_MANIFEST")
     if itype == "executable":
