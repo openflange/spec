@@ -12,6 +12,38 @@ the dates of the drafts.
 
 ## [Unreleased]
 
+### Added
+
+- **Declared batch mode** (RFC 0003, experimental, feature `batch`). A pipe
+  with one input and an `executable` or `script` implementation may declare
+  `batch: {maxItems, maxWaitMs, delivery}`; the runner hands it up to
+  `maxItems` items at a time and never holds an item for longer than
+  `maxWaitMs`. Batch boundaries are not semantic.
+  - Pipe specification 5.7 (declaration, preconditions, invariants), 9.5
+    (`process_batch(items, params)` for Starlark scripts), 14.7.
+  - Pipeline specification 3.8 (node `batch` settings: tighten only,
+    `E_PARAM`), 6.5 (effective settings in the plan), 8.11 (delivery rule:
+    one batch in flight, one accumulating; at most 2 × `maxItems` items).
+  - CLI specification 5.1 (one JSON array per line; one answer line per
+    input line) and 5.2 (`delivery: file`: NDJSON batch files, one process
+    per batch with `{batch.input}`/`{batch.output}`, or a long-running
+    process acknowledging `{"ok": true}`); `batch` in `OPENFLANGE_CONFIG`.
+  - Test specification 3.4: a test may pin `batch`.
+  - Not valid on `builtin`, `expression`, `pipeline` and `http`
+    implementations (`E_MANIFEST`); the HTTP Pipe Protocol is unchanged.
+  - Schemas: `pipe` (`batch`, `batchOverride`), `pipeline`, `plan`, `test`,
+    `cli-config`. Conformance: `manifests/*/batch-*`,
+    `pipelines/*/batch-*`, `runs/batch/`.
+- CLI specification 5: optional `usage: {url}` in the configuration
+  (**proposed**) for usage counters reported by an executable.
+- Test specification 5: structural assertions `minLength`, `maxLength`,
+  `pattern` on `text` outputs (**proposed**).
+
+### Fixed
+
+- HTTP Pipe Protocol, section 11: the curl example now passes `-X POST`
+  with `-T` (it sent `PUT`, which servers answer with `405`).
+
 ### Changed
 
 - Registry specification, section 3.2: the on-disk layout is now specified.

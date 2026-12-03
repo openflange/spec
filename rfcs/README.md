@@ -68,3 +68,4 @@ specification while its RFC is still `proposed`; it is then labelled
 |---|---|---|
 | [0001](0001-window-framing.md) | Window framing and count windows | proposed |
 | [0002](0002-pipes-as-query-functions.md) | Pipes as query-language functions | proposed |
+| [0003](0003-batch-mode.md) | Declared batch mode | accepted (experimental implementation) |
