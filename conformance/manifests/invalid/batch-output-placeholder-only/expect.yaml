@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: semantic
+description: "`{batch.output}` requires `{batch.input}`: without it the process is long-running and is told the paths on standard input."

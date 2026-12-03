@@ -3,7 +3,7 @@
 # per-item standard pipe. Streams between nodes carry single items; slicing
 # is private to each batch-mode node.
 spec: openflange.org/test/v0.1
-pipe: pipeline/pipeline.yaml
+pipe: ./pipeline/pipeline.yaml
 tests:
   - name: "two batch-mode nodes with node settings, then std:map"
     inputs:

@@ -197,6 +197,18 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 3600000
+        },
+        "delivery": {
+          "enum": [
+            "lines",
+            "file"
+          ],
+          "description": "lines: one JSON array per line on standard input and output (5.1). file: one NDJSON file per batch (5.2)."
+        },
+        "dir": {
+          "type": "string",
+          "minLength": 1,
+          "description": "With file delivery: absolute path of the directory that holds the batch files of this node execution."
         }
       },
       "additionalProperties": false

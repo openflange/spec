@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: semantic
+description: "Placeholders in the command of a pipe that does not declare batch mode."

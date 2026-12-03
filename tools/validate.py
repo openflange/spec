@@ -250,6 +250,20 @@ def manifest_semantic_errors(fm: dict, body: str) -> set[str]:
         if (len(ins) != 1 or itype not in ("executable", "script") or only.get("variadic")
                 or port_kind(only) not in ("records", "values", "windows")):
             errs.add("E_MANIFEST")
+        # delivery: file is for executables and interpreter scripts only.
+        if fm["batch"].get("delivery") == "file" and not (
+                itype == "executable" or (itype == "script" and impl.get("language") != "starlark")):
+            errs.add("E_MANIFEST")
+    if itype == "executable":
+        # Per-batch placeholders (CLI specification, section 5.2); `{{` is a literal brace.
+        toks = [t for arg in impl.get("command") or [] if isinstance(arg, str)
+                for t in re.findall(r"\{\{|\{batch\.[A-Za-z0-9_.-]*\}", arg)]
+        used = {t for t in toks if t != "{{"}
+        first = [t for t in re.findall(r"\{\{|\{batch\.[A-Za-z0-9_.-]*\}", (impl.get("command") or [""])[0]) if t != "{{"]
+        if used - {"{batch.input}", "{batch.output}"}:
+            errs.add("E_MANIFEST")
+        elif used and ((fm.get("batch") or {}).get("delivery") != "file" or "{batch.input}" not in used or first):
+            errs.add("E_MANIFEST")
     if itype == "executable":
         if impl.get("stdin") is not None and impl["stdin"] not in ins:
             errs.add("E_MANIFEST")

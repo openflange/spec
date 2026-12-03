@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "A node cannot change `delivery`; it may only tighten maxItems and maxWaitMs."

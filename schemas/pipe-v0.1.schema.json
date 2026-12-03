@@ -764,6 +764,14 @@
           "maximum": 3600000,
           "default": 0,
           "description": "Longest time, in milliseconds, the runner may hold the first item of a pending batch while waiting for more. 0 = never wait."
+        },
+        "delivery": {
+          "enum": [
+            "lines",
+            "file"
+          ],
+          "default": "lines",
+          "description": "How a batch reaches an executable implementation: `lines` — one JSON array per line of standard input; `file` — an NDJSON file per batch (CLI specification, sections 5.1 and 5.2). Only for executable implementations and scripts in r, python or node."
         }
       },
       "patternProperties": {

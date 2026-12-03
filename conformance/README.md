@@ -100,14 +100,17 @@ A runner that does not implement a capability (`windows`, `arrow`,
 `pipelines/{valid,invalid}/batch-*` cover the declaration, its
 preconditions and the tighten-only rule for node settings. The run
 fixtures use only Starlark scripts, the one runtime every runner has
-without installing anything. `manifests/valid/batch-executable` and
-`batch-script-r` are validated only. The array-per-line framing of
-subprocess pipes (CLI specification, section 5.1) has **no portable run
+without installing anything. `manifests/valid/batch-executable`,
+`batch-script-r`, `batch-file-long-running`, `batch-file-per-batch` and
+`batch-file-literal-brace` are validated only. The framing of subprocess
+pipes — array lines and batch files (CLI specification, sections 5.1 and
+5.2) — and the timing of the two-slot delivery rule have **no portable run
 fixtures**: there is no interpreter that every platform provides, and the
 run fixtures need no grants. It is verified by implementation-level tests
-(in the reference Go runner: `adapter/exec` against `sh`, `python3` and a
-Go helper process, and the `examples/batch-python` and `examples/batch-r`
-packages). Run fixtures pin `batch` per test (Test specification, section
+(in the reference Go runner: `stream` and `runner` tests with an injected
+clock and a deliberately slow pipe; `adapter/exec` against `sh`, `awk`,
+`python3` and a Go helper process; and the examples `batch-python`,
+`batch-r` and `batch-file-duckdb`). Run fixtures pin `batch` per test (Test specification, section
 3.4) to vary the slicing; they never assert where slice boundaries fall,
 because the delivery rule leaves that to the runner. The wait timer
 (`maxWaitMs` with a slow producer), bounded pending size and cancellation

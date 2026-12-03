@@ -87,6 +87,13 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 3600000
+              },
+              "delivery": {
+                "enum": [
+                  "lines",
+                  "file"
+                ],
+                "description": "Present when the pipe declares a delivery mode."
               }
             }
           }

@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: semantic
+description: "Placeholders are substituted only with `delivery: file`."
