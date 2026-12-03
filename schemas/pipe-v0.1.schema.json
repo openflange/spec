@@ -71,6 +71,9 @@
           "type": "boolean",
           "default": false
         },
+        "batch": {
+          "$ref": "#/$defs/batch"
+        },
         "requires": {
           "type": "array",
           "items": {
@@ -735,6 +738,53 @@
           },
           "uniqueItems": true,
           "description": "Hosts that receive record data."
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false
+    },
+    "batch": {
+      "description": "Declared batch mode (experimental): the implementation receives the items of the pipe's single input in slices of at most maxItems. Batch boundaries are transport units, never semantic.",
+      "type": "object",
+      "required": [
+        "maxItems"
+      ],
+      "properties": {
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "description": "Largest number of items delivered to the implementation at once."
+        },
+        "maxWaitMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000,
+          "default": 0,
+          "description": "Longest time, in milliseconds, the runner may hold the first item of a pending batch while waiting for more. 0 = never wait."
+        }
+      },
+      "patternProperties": {
+        "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
+      },
+      "additionalProperties": false
+    },
+    "batchOverride": {
+      "description": "Consumer-side batch settings (pipeline node, portable test). They may only tighten what the pipe declares.",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "maxWaitMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
         }
       },
       "patternProperties": {

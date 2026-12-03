@@ -220,6 +220,9 @@
         },
         "grants": {
           "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/permissions"
+        },
+        "batch": {
+          "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/batchOverride"
         }
       },
       "required": [

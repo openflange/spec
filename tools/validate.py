@@ -144,7 +144,7 @@ def load_yaml(text: str | bytes):
 
 ATTRIBUTION_TARGET = "https://openflange.org/"
 IMPLEMENTATION_TYPES = {"builtin", "expression", "script", "executable", "http", "pipeline"}
-FEATURES = {"windows", "processing-time-windows", "arrow", "variadic"}
+FEATURES = {"windows", "processing-time-windows", "arrow", "variadic", "batch"}
 
 
 def split_manifest(text: str):
@@ -244,6 +244,12 @@ def manifest_semantic_errors(fm: dict, body: str) -> set[str]:
         errs.add("E_MANIFEST")
     if fm.get("cardinality") == "one-to-one" and (len(ins) != 1 or len(outs) != 1 or fm.get("scope", "record") != "record"):
         errs.add("E_MANIFEST")
+    if "batch" in fm:
+        # Pipe specification, section 5.7: exactly one non-variadic item-stream input; not expression/pipeline.
+        only = next(iter(ins.values()), None) or {}
+        if (len(ins) != 1 or itype in ("expression", "pipeline") or only.get("variadic")
+                or port_kind(only) not in ("records", "values", "windows")):
+            errs.add("E_MANIFEST")
     if itype == "executable":
         if impl.get("stdin") is not None and impl["stdin"] not in ins:
             errs.add("E_MANIFEST")
@@ -849,6 +855,16 @@ def check_pipeline(ws: Workspace, doc: dict, base: Path, external: Pipe | None, 
         for name, par in pipe.parameters.items():
             if par.get("required") and "default" not in par and name not in given:
                 err("E_PARAM", f"{nid}: missing required parameter {name!r}")
+        # batch settings (Pipeline specification, section 3.8): tighten only
+        if "batch" in node:
+            declared = pipe.fm.get("batch")
+            if declared is None:
+                err("E_PARAM", f"{nid}: batch settings on a pipe that does not declare batch mode")
+            else:
+                if node["batch"].get("maxItems", 1) > declared["maxItems"]:
+                    err("E_PARAM", f"{nid}: batch.maxItems loosens the declared {declared['maxItems']}")
+                if node["batch"].get("maxWaitMs", 0) > declared.get("maxWaitMs", 0):
+                    err("E_PARAM", f"{nid}: batch.maxWaitMs loosens the declared {declared.get('maxWaitMs', 0)}")
         # permissions
         grants = node.get("grants") or {}
         need = pipe.required_permissions()
@@ -1139,6 +1155,13 @@ def check_conformance_runs(ws: Workspace, rep: Report):
                         problems.append(f"{tn}: bad schema assertion: {str(e).splitlines()[0]}")
                 if "count" in spec and "values" in spec and spec["count"] != len(spec["values"]):
                     problems.append(f"{tn}: count disagrees with values on {port!r}")
+            if target and not compile_error and "batch" in t:
+                declared = target.fm.get("batch")
+                if declared is None:
+                    problems.append(f"{tn}: batch settings but the target does not declare batch mode (and the test does not expect E_PARAM)")
+                elif (t["batch"].get("maxItems", 1) > declared["maxItems"]
+                      or t["batch"].get("maxWaitMs", 0) > declared.get("maxWaitMs", 0)):
+                    problems.append(f"{tn}: batch settings loosen the target's declaration (and the test does not expect E_PARAM)")
             if target and not compile_error:
                 for name, value in (t.get("parameters") or {}).items():
                     par = target.parameters.get(name)

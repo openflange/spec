@@ -48,6 +48,9 @@
         "trusted": {
           "type": "boolean"
         },
+        "batch": {
+          "$ref": "https://openflange.org/schemas/pipe-v0.1.schema.json#/$defs/batchOverride"
+        },
         "inputs": {
           "type": "object",
           "additionalProperties": {
