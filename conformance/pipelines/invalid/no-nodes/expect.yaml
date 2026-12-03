@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "A pipeline must contain at least one node."

@@ -1,0 +1,13 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  lowercase:
+    pipe: ./pipes/lowercase
+    inputs:
+      text: {from: inputs.text}
+  double:
+    pipe: ./pipes/double
+    inputs:
+      value: {from: lowercase.outputs.text}
+outputs:
+  value:
+    from: double.outputs.value

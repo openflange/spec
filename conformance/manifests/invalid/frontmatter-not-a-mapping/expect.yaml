@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "The frontmatter is a YAML sequence, not a mapping."

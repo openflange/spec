@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Node ids match ^[a-z][a-z0-9_-]{0,63}$; `Lowercase` starts with an uppercase letter."

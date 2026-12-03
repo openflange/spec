@@ -1,0 +1,2 @@
+errors: []
+description: "A pipeline that ends in a sink node and declares no pipeline outputs (the pipeline itself is a sink)."

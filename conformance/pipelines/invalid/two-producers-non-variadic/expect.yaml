@@ -1,0 +1,3 @@
+errors: [E_DUPLICATE]
+stage: semantic
+description: "Two producers are mapped to a non-variadic input; several producers require an explicit std:merge node (compare valid/explicit-merge)."

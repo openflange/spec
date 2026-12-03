@@ -1,0 +1,2 @@
+errors: []
+description: "Two producers feed one logical input through an explicit std:merge node (variadic input, list form of `from`, deterministic concat mode)."

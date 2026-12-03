@@ -1,0 +1,6 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  std:
+    pipe: std:discard
+    inputs:
+      in: {from: inputs.records}

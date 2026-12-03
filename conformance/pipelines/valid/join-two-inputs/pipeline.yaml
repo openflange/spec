@@ -1,0 +1,16 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  clean:
+    pipe: ./pipes/identity
+    inputs:
+      in: {from: inputs.records}
+  join:
+    pipe: ./pipes/join-lookup
+    inputs:
+      records: {from: clean.outputs.out}
+      lookup: {from: inputs.lookup}
+    grants:
+      subprocess: true
+outputs:
+  joined:
+    from: join.outputs.out

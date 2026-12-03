@@ -1,0 +1,3 @@
+errors: [E_RESERVED]
+stage: semantic
+description: "`std` is a reserved node id."

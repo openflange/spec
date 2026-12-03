@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Secrets are never parameters: `$secret` is not a parameter binding, and objects with `$`-prefixed keys other than a single $param/$env/$expr are rejected by the schema."

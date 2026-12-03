@@ -1,0 +1,3 @@
+errors: [E_UNCONNECTED]
+stage: semantic
+description: "The outer graph is fine, but the nested composite's own pipeline leaves the required input of its node unconnected; errors inside nested pipelines are reported."

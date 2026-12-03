@@ -1,0 +1,3 @@
+errors: [E_DUPLICATE]
+stage: parse
+description: "The frontmatter contains the key `version` twice."

@@ -1,0 +1,11 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  join:
+    pipe: ./pipes/join-lookup
+    inputs:
+      records: {from: inputs.records}
+    grants:
+      subprocess: true
+outputs:
+  joined:
+    from: join.outputs.out

@@ -1,0 +1,13 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  a:
+    pipe: ./pipes/identity
+    inputs:
+      in: {from: b.outputs.out}
+  b:
+    pipe: ./pipes/identity
+    inputs:
+      in: {from: a.outputs.out}
+outputs:
+  out:
+    from: b.outputs.out

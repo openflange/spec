@@ -1,0 +1,12 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  fetch:
+    pipe: ./pipes/fetch
+    inputs:
+      in: {from: inputs.records}
+    grants:
+      subprocess: true
+      network: ["api.example.com:443"]
+outputs:
+  out:
+    from: fetch.outputs.out

@@ -1,0 +1,2 @@
+errors: []
+description: "The optional output std:filter `rejected` simply has no consumer; that is valid and the port is disconnected."

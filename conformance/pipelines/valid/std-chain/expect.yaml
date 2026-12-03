@@ -1,0 +1,2 @@
+errors: []
+description: "A chain of std pipes referenced with version ranges, ending in a `windows` stream."

@@ -1,0 +1,3 @@
+errors: [E_REF]
+stage: semantic
+description: "A consumer-side output control names a port the pipe does not declare."

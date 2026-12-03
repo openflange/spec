@@ -1,0 +1,3 @@
+errors: [E_DIRECTION]
+stage: semantic
+description: "A pipeline output (`outputs.text`) is a consumer and cannot be used as a source."

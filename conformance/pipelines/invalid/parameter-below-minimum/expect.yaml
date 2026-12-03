@@ -1,0 +1,3 @@
+errors: [E_PARAM]
+stage: semantic
+description: "preserveLast is -1 but the declared minimum is 0."

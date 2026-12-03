@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "`spec` carries the pipe specification identifier instead of the pipeline one."

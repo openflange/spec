@@ -1,0 +1,3 @@
+errors: [E_REF]
+stage: semantic
+description: "The node maps an input port `locale` that the pipe does not declare."

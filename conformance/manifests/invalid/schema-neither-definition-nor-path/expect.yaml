@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "A port schema with neither definition nor path."

@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "There is no `connections` section: mappings are consumer-side only."

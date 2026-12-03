@@ -1,0 +1,2 @@
+errors: []
+description: "A node with two required inputs fed by two different producers (a join). The join pipe is a placeholder executable: this case is validated, not run."

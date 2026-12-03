@@ -1,0 +1,2 @@
+errors: []
+description: "Node parameters bound three ways: a literal, `$param` (enclosing manifest parameter) and `$expr` (Starlark over `params`, evaluated once before the node starts)."

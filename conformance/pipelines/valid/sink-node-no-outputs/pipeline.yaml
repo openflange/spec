@@ -1,0 +1,12 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  keep:
+    pipe: std:filter
+    inputs:
+      in: {from: inputs.records}
+    parameters:
+      expr: item != None
+  drop:
+    pipe: std:discard
+    inputs:
+      in: {from: keep.outputs.out}

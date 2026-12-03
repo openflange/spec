@@ -1,0 +1,3 @@
+errors: [E_UNCONNECTED]
+stage: semantic
+description: "A two-input pipe with only one of its required inputs mapped."

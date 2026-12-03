@@ -1,0 +1,3 @@
+description: "`cardinality: one-to-one` requires exactly one input, exactly one output and record scope (pipe spec 5.4)."
+errors: [E_MANIFEST]
+stage: semantic

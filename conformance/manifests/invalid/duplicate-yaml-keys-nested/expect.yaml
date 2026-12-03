@@ -1,0 +1,3 @@
+errors: [E_DUPLICATE]
+stage: parse
+description: "A nested mapping (inputs) contains the same port name twice."

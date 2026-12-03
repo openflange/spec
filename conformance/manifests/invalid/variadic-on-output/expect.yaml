@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "`variadic` is only allowed on inputs."

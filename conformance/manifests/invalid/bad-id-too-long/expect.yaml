@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "id is 65 characters long; the maximum is 64."

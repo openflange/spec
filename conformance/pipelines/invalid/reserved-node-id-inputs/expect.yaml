@@ -1,0 +1,3 @@
+errors: [E_RESERVED]
+stage: semantic
+description: "`inputs` is a reserved node id (it would make sources ambiguous)."

@@ -1,0 +1,3 @@
+errors: [E_UNCONNECTED]
+stage: semantic
+description: "The required output lowercase.outputs.text has neither a consumer nor `discard: true`."

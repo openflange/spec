@@ -1,0 +1,3 @@
+errors: [E_DUPLICATE]
+stage: semantic
+description: "The same producer is listed twice in a variadic input."

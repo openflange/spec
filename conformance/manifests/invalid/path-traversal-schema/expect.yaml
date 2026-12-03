@@ -1,0 +1,3 @@
+errors: [E_PATH]
+stage: semantic
+description: "A port schema path escapes the package root."

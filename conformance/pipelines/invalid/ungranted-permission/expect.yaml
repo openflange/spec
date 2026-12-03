@@ -1,0 +1,3 @@
+errors: [E_PERMISSION]
+stage: semantic
+description: "The node runs an executable, which requires the `subprocess` permission, but the consumer grants nothing. Validate with no run-level grants and without trusted mode."

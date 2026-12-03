@@ -1,0 +1,3 @@
+errors: [E_DIRECTION]
+stage: semantic
+description: "An input port (`lowercase.inputs.text`) is used as a source; only outputs and pipeline inputs produce."

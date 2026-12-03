@@ -1,0 +1,3 @@
+errors: [E_SCHEMA]
+stage: semantic
+description: "A string-typed output feeds an integer-typed input: the JSON Schema `type` sets are disjoint, a demonstrable incompatibility."

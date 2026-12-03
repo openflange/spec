@@ -1,0 +1,3 @@
+errors: [E_UNCONNECTED]
+stage: semantic
+description: "std:split `unmatched` is a required output; it needs a consumer or an explicit discard (compare valid/explicit-discard)."

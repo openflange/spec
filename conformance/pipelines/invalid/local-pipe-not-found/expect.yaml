@@ -1,0 +1,3 @@
+errors: [E_REF]
+stage: semantic
+description: "The relative reference ./pipes/uppercase names a directory that does not exist."

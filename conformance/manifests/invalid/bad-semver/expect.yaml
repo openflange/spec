@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "version is not a SemVer 2.0 version (two components only)."

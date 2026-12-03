@@ -1,0 +1,5 @@
+spec: openflange.org/pipeline/v0.1
+nodes: {}
+outputs:
+  out:
+    from: inputs.records

@@ -1,0 +1,3 @@
+errors: [E_UNCONNECTED]
+stage: semantic
+description: "The composite manifest declares the output `normalized`, but the pipeline's `outputs` section has no mapping for it."

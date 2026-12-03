@@ -1,0 +1,13 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  lowercase:
+    pipe: ./pipes/lowercase
+    inputs:
+      text: inputs.email
+  mask:
+    pipe: ./pipes/mask-email
+    inputs:
+      email: lowercase.outputs.text
+outputs:
+  email:
+    from: mask.outputs.email

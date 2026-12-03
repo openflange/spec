@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Layout is forbidden inside pipeline.yaml; visual coordinates live in pipeline.layout.yaml."

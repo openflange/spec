@@ -1,0 +1,9 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  count:
+    pipe: ./pipes/window-count
+    inputs:
+      windows: {from: inputs.records}
+outputs:
+  counts:
+    from: count.outputs.counts

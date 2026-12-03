@@ -1,0 +1,3 @@
+errors: [E_UNCONNECTED]
+stage: semantic
+description: "`enabled: false` is only allowed on optional outputs; a required output must be consumed or discarded."

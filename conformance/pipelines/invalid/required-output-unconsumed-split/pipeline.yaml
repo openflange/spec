@@ -1,0 +1,11 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  route:
+    pipe: std:split
+    inputs:
+      in: {from: inputs.records}
+    parameters:
+      expr: item["ok"]
+outputs:
+  matched:
+    from: route.outputs.matched

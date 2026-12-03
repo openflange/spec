@@ -1,0 +1,3 @@
+errors: [E_REF]
+stage: semantic
+description: "The source names a node `ghost` that does not exist."

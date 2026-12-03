@@ -1,0 +1,3 @@
+errors: [E_MEDIA]
+stage: semantic
+description: "Both ports are of kind `text`, but the producer offers only text/plain and the consumer accepts only text/csv: no common media type and no lossless conversion."

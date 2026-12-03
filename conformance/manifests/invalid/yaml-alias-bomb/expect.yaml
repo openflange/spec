@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: parse
+description: "Anchors and aliases (here a small billion-laughs pattern) are rejected by the safe YAML profile."

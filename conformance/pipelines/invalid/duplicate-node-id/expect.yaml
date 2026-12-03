@@ -1,0 +1,3 @@
+errors: [E_DUPLICATE]
+stage: parse
+description: "Two nodes share the id `lowercase`; this is a duplicate YAML mapping key and is rejected by the safe YAML profile."

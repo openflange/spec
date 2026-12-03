@@ -1,0 +1,3 @@
+errors: [E_PERMISSION]
+stage: semantic
+description: "A `$env` parameter binding reads runner environment configuration and needs an `environment` grant naming the variable on the node."

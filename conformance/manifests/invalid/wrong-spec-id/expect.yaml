@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "spec names a pipe specification version this schema does not define."

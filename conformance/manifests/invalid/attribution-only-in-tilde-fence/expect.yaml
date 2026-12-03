@@ -1,0 +1,3 @@
+errors: [E_ATTRIBUTION]
+stage: semantic
+description: "The only link is an autolink inside a tilde-fenced code block."

@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Empty inputs and outputs maps still declare no port."

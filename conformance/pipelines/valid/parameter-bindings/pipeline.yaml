@@ -1,0 +1,13 @@
+nodes:
+  mask:
+    pipe: ./pipes/mask-email
+    inputs:
+      email:
+        from: inputs.email
+    parameters:
+      character: {$param: maskCharacter}
+      preserveFirst: 1
+      preserveLast: {$expr: 'params["keep"] * 2'}
+outputs:
+  email:
+    from: mask.outputs.email

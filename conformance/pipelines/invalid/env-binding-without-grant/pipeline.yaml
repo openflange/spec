@@ -1,0 +1,11 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  mask:
+    pipe: ./pipes/mask-email
+    inputs:
+      email: {from: inputs.email}
+    parameters:
+      character: {$env: MASK_CHARACTER}
+outputs:
+  email:
+    from: mask.outputs.email

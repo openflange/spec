@@ -1,0 +1,3 @@
+errors: [E_REF]
+stage: semantic
+description: "In a composite, `inputs.mail` must be an input declared by the manifest (only `email` is)."

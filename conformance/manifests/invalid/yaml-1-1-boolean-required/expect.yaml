@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Under the YAML 1.2 core schema `yes` is the string \"yes\", not a boolean, so `required: yes` is invalid."

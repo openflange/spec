@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "maturity must be proposed|experimental|stable|deprecated."

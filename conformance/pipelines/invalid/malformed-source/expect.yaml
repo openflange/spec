@@ -1,0 +1,3 @@
+errors: [E_REF]
+stage: semantic
+description: "`email` is not a source: the grammar is inputs.<name> or <nodeId>.outputs.<port>."

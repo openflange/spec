@@ -1,0 +1,2 @@
+errors: []
+description: "Node input mappings written as shorthand strings instead of `{from: ...}`."

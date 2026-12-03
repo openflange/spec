@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "command must be an argv array; there is no shell."

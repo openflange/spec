@@ -1,0 +1,9 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  all:
+    pipe: std:merge
+    inputs:
+      in: {from: [inputs.records, inputs.records]}
+outputs:
+  out:
+    from: all.outputs.out

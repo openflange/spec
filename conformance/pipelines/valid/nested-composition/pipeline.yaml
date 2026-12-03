@@ -1,0 +1,13 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  dedupe:
+    pipe: std:distinct
+    inputs:
+      in: {from: inputs.emails}
+  protect:
+    pipe: ./pipes/normalize-and-mask-email
+    inputs:
+      email: {from: dedupe.outputs.out}
+outputs:
+  emails:
+    from: protect.outputs.email

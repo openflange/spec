@@ -1,0 +1,3 @@
+errors: [E_SCHEMA]
+stage: semantic
+description: "A plain records stream (the inferred pipeline input) feeds a window-scope pipe's `windows` input without a window pipe in between."

@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: parse
+description: "The frontmatter is never closed with a second `---` line."

@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "An executable implementation with an empty command."

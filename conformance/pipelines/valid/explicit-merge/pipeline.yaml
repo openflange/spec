@@ -1,0 +1,23 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  adults:
+    pipe: std:filter
+    inputs:
+      in: {from: inputs.first}
+    parameters:
+      expr: item["age"] >= 18
+  members:
+    pipe: std:filter
+    inputs:
+      in: {from: inputs.second}
+    parameters:
+      expr: item["member"]
+  all:
+    pipe: std:merge
+    inputs:
+      in: {from: [adults.outputs.out, members.outputs.out]}
+    parameters:
+      mode: concat
+outputs:
+  out:
+    from: all.outputs.out

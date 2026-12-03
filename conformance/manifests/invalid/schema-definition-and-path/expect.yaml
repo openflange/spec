@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "A port schema gives both an inline definition and a path; exactly one is allowed."

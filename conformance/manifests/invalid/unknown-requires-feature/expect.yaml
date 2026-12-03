@@ -1,0 +1,3 @@
+errors: [E_UNSUPPORTED]
+stage: semantic
+description: "`requires` names a mandatory feature that no v0.1 runner knows."

@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "The http base URL carries a query string (credentials never travel in URLs)."

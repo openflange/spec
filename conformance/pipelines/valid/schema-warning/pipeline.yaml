@@ -1,0 +1,13 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  count:
+    pipe: ./pipes/count-chars
+    inputs:
+      text: {from: inputs.text}
+  halve:
+    pipe: ./pipes/halve
+    inputs:
+      value: {from: count.outputs.length}
+outputs:
+  value:
+    from: halve.outputs.value

@@ -1,0 +1,3 @@
+errors: [E_UNSUPPORTED]
+stage: semantic
+description: "implementation.type `wasm` is reserved and not defined in v0.1; unknown types are rejected."

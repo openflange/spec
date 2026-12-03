@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Unknown top-level key `author` without the x- prefix."

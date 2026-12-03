@@ -1,0 +1,2 @@
+errors: []
+description: "The baseline email fixture: a composite manifest whose pipeline chains lowercase and mask-email. The optional output mask.outputs.rejected is left unconnected."

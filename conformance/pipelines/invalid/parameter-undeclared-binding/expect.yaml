@@ -1,0 +1,3 @@
+errors: [E_PARAM]
+stage: semantic
+description: "`$param` references a parameter that the enclosing pipeline does not declare."

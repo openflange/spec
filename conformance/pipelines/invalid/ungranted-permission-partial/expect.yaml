@@ -1,0 +1,3 @@
+errors: [E_PERMISSION]
+stage: semantic
+description: "The pipe declares subprocess, network and remoteData; the node grants only the first two. Every declared permission must be granted (enforce or refuse)."

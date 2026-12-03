@@ -1,0 +1,2 @@
+errors: []
+description: "The required output std:split `unmatched` has no consumer but is explicitly discarded; the runner drains it."

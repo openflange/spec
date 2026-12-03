@@ -1,0 +1,9 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  protect:
+    pipe: ./pipes/broken-composite
+    inputs:
+      email: {from: inputs.emails}
+outputs:
+  emails:
+    from: protect.outputs.email

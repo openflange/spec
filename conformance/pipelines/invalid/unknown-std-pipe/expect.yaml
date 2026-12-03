@@ -1,0 +1,3 @@
+errors: [E_REF]
+stage: semantic
+description: "`std:frobnicate` is not a pipe of the standard library, so the reference cannot be resolved. (A std pipe that exists in the specification but is not implemented by the runner is reported as E_UNSUPPORTED instead.)"

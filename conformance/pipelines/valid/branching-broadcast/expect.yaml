@@ -1,0 +1,2 @@
+errors: []
+description: "Branching variant of the email fixture: lowercase.outputs.text is consumed by the mask node and by the pipeline output `normalized` (broadcast); mask.outputs.rejected is an optional pipeline output."

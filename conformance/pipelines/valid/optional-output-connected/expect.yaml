@@ -1,0 +1,2 @@
+errors: []
+description: "Counterpart of optional-output-unconnected: the optional output is consumed by a pipeline output."

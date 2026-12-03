@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Node `outputs` accept only the consumer-side controls `discard` and `enabled`; there is no producer-side `to` mapping."

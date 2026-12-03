@@ -1,0 +1,12 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  lowercase:
+    pipe: ./pipes/lowercase
+  mask:
+    pipe: ./pipes/mask-email
+connections:
+  - {from: inputs.email, to: lowercase.inputs.text}
+  - {from: lowercase.outputs.text, to: mask.inputs.email}
+outputs:
+  email:
+    from: mask.outputs.email

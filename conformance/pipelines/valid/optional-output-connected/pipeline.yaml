@@ -1,0 +1,13 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  keep:
+    pipe: std:filter
+    inputs:
+      in: {from: inputs.records}
+    parameters:
+      expr: item["active"]
+outputs:
+  out:
+    from: keep.outputs.out
+  inactive:
+    from: keep.outputs.rejected

@@ -1,0 +1,15 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  format:
+    pipe: std:json-format
+    inputs:
+      in: {from: inputs.records}
+  csv:
+    pipe: ./pipes/csv-only
+    inputs:
+      in: {from: format.outputs.out}
+    grants:
+      subprocess: true
+outputs:
+  out:
+    from: csv.outputs.out

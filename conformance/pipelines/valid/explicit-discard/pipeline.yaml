@@ -1,0 +1,13 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  route:
+    pipe: std:split
+    inputs:
+      in: {from: inputs.records}
+    parameters:
+      expr: item["score"] >= 0.5
+    outputs:
+      unmatched: {discard: true}
+outputs:
+  matched:
+    from: route.outputs.matched

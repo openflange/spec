@@ -1,0 +1,3 @@
+errors: [E_CYCLE]
+stage: semantic
+description: "A node consumes its own output."

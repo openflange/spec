@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Schema format `avro` is neither json-schema, arrow nor an x- vendor format."

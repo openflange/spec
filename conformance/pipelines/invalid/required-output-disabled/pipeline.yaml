@@ -1,0 +1,8 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  lowercase:
+    pipe: ./pipes/lowercase
+    inputs:
+      text: {from: inputs.email}
+    outputs:
+      text: {enabled: false}

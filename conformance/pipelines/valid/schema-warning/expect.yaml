@@ -1,0 +1,3 @@
+errors: []
+warnings: [W_SCHEMA]
+description: "An integer-typed output feeds a number-typed input. The schemas differ but are not demonstrably incompatible (integers are numbers), so the compiler accepts the edge and reports the warning W_SCHEMA."

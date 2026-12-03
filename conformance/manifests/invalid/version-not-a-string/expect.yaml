@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "An unquoted `1.0` is a YAML number, not a version string."

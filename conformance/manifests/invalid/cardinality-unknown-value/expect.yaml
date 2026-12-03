@@ -1,0 +1,3 @@
+description: "`cardinality` accepts only one-to-one or any; `sometimes` fails the manifest schema."
+errors: [E_MANIFEST]
+stage: schema

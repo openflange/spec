@@ -1,0 +1,15 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  windows:
+    pipe: std:window
+    inputs:
+      in: {from: inputs.records}
+    parameters:
+      size: 3
+  decode:
+    pipe: std:csv-decode
+    inputs:
+      in: {from: windows.outputs.out}
+outputs:
+  out:
+    from: decode.outputs.out

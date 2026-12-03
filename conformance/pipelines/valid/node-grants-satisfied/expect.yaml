@@ -1,0 +1,2 @@
+errors: []
+description: "Every permission the pipe declares is granted on the node, so validation succeeds without run-level grants. The secret is a reference, never a value. Validated, not run."

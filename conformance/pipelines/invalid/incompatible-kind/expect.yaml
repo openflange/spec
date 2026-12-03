@@ -1,0 +1,3 @@
+errors: [E_SCHEMA]
+stage: semantic
+description: "A `windows` output feeds a `text` input: the port kinds are incompatible."

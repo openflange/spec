@@ -1,0 +1,9 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  magic:
+    pipe: std:frobnicate
+    inputs:
+      in: {from: inputs.records}
+outputs:
+  out:
+    from: magic.outputs.out

@@ -1,0 +1,3 @@
+errors: [E_CYCLE]
+stage: semantic
+description: "Nodes a and b consume each other; a pipeline is a directed acyclic graph."

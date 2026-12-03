@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "The required key `version` is missing."

@@ -1,0 +1,3 @@
+errors: [E_REF]
+stage: semantic
+description: "The optional output `rejected` is disabled with `enabled: false` and then referenced by a consumer."

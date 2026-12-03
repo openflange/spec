@@ -1,0 +1,2 @@
+errors: []
+description: "An optional output is explicitly disabled with `enabled: false`; the pipe is told before execution and no reader is needed."

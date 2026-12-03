@@ -1,0 +1,3 @@
+errors: [E_PARAM]
+stage: semantic
+description: "std:merge `mode` must be interleave or concat."

@@ -1,0 +1,18 @@
+nodes:
+  lowercase:
+    pipe: ./pipes/lowercase
+    inputs:
+      text:
+        from: inputs.mail
+  mask:
+    pipe: ./pipes/mask-email
+    inputs:
+      email:
+        from: lowercase.outputs.text
+    parameters:
+      character: '*'
+      preserveFirst: 1
+      preserveLast: 1
+outputs:
+  email:
+    from: mask.outputs.email

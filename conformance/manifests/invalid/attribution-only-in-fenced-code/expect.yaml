@@ -1,0 +1,3 @@
+errors: [E_ATTRIBUTION]
+stage: semantic
+description: "The only link is inside a fenced code block, which is not a hyperlink."

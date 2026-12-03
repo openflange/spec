@@ -1,0 +1,2 @@
+errors: []
+description: "The same graph as a standalone pipeline: external ports are inferred (untyped records input `email`, output `email`)."

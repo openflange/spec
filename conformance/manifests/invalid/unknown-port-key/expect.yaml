@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Unknown key `optional` inside a port."

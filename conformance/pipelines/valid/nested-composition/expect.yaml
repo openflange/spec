@@ -1,0 +1,2 @@
+errors: []
+description: "A composite pipe (itself implemented by a pipeline with two local pipes) is used as a single node of an outer pipeline."

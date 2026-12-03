@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "Parameter type `int` is not one of string|integer|number|boolean|array|object."

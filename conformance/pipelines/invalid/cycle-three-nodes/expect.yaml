@@ -1,0 +1,3 @@
+errors: [E_CYCLE]
+stage: semantic
+description: "A feedback loop a -> b -> c -> a through a merge node is still a cycle."

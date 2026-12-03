@@ -1,0 +1,6 @@
+nodes:
+  lowercase:
+    pipe: ./pipes/lowercase
+outputs:
+  email:
+    from: lowercase.outputs.text
