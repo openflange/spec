@@ -484,3 +484,25 @@ is an optional pipeline output).
 Software, schemas, code examples: Apache-2.0. Specifications and docs:
 CC BY 4.0. Registry metadata contributions: CC0-1.0. Trademark clearance is
 NOT assumed; brand policy is a draft.
+
+## Amendments (2026-12-03, after the spec lead's handoff)
+
+Where the published specifications under `specs/` resolve a point this baseline
+left open, **the specifications are now authoritative**. Accepted changes:
+
+1. Parameters additionally accept `minLength`, `maxLength`, `pattern` (strings;
+   lengths in Unicode code points). `mask-email.character` declares
+   `minLength: 1, maxLength: 1`.
+2. Lock integrity input is length-prefixed: for each file in sorted path order,
+   `<path>\0<decimal byte length>\0<content>`.
+3. Pipeline `outputs` accept the shorthand string form (`email: mask.outputs.email`).
+4. Starlark binding: a non-`None` return is defined only for single-output
+   pipes; `emit(port, value)` to a port that is not enabled fails with
+   `E_RUNTIME`; `enabled(port)` is available; an expression evaluating to
+   `None` emits JSON `null`.
+5. `openflange serve` reads its token from `OPENFLANGE_SERVE_TOKEN` (preferred);
+   `--token` remains but is documented as visible in the process list.
+6. Error-code layering, `requires` feature ids, window ordinals, test-format
+   and CLI details: as written in `specs/pipeline/v0.1.md`, `specs/std/v0.1.md`,
+   `specs/test/v0.1.md` and `specs/cli/v0.1.md`.
+7. Lockfile keys for relative paths are normalised to the project root.
