@@ -74,6 +74,12 @@ the dates of the drafts.
 
 - HTTP Pipe Protocol, section 11: the curl example now passes `-X POST`
   with `-T` (it sent `PUT`, which servers answer with `405`).
+- CLI specification, section 3: the rule for which ports use the standard
+  streams now matches the pipe specification — an `executable` binds what
+  `stdin`/`stdout` name (by default the sole port; none with several ports
+  and no binding), a `script` in r, python or node binds its first-declared
+  input and output (8.3); every other port uses the loopback endpoints. It
+  said "by default the sole input and the sole output" for both.
 
 ### Changed
 
