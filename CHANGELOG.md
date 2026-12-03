@@ -65,6 +65,8 @@ the dates of the drafts.
     `E_UNSUPPORTED`, before reading data, when the temporary directory is
     missing, not writable or has an unsafe path, and should not keep in
     memory the items it has written to a batch file.
+  - CLI specification 9.1: `--output` and `--report` create missing
+    parent directories.
   - RFC 0003 records the above and resolves its open question on usage
     counters.
 
