@@ -506,3 +506,16 @@ left open, **the specifications are now authoritative**. Accepted changes:
    and CLI details: as written in `specs/pipeline/v0.1.md`, `specs/std/v0.1.md`,
    `specs/test/v0.1.md` and `specs/cli/v0.1.md`.
 7. Lockfile keys for relative paths are normalised to the project root.
+
+8. **Registry layout (supersedes the paths in §9).** The registry is an
+   inGitDB database and an OpenVaultDB publisher:
+   `.ingitdb/root-collections.yaml` (collections `pipes`, `publishers`),
+   `pipes/.collection/definition.yaml`, `publishers/.collection/definition.yaml`,
+   records `pipes/$records/<publisher>~2F<name>.yaml` (key `<publisher>/<name>`,
+   `key_encoding: tilde-v1`) and `publishers/$records/<publisher>.yaml`;
+   `OVDB.md`, `ovdb.yaml`, `model/openflange-registry.modelspec.{json,hcl}`.
+   Validation is two-layer: `ingitdb validate` (CLI ≥ v0.71), then the
+   registry's own checks. Record file names must be the canonical tilde-v1
+   encoding of the key; date strings are quoted; an `x-` key is accepted only
+   when declared in the collection definition. Entry fields, index shape, `id`,
+   `latest` and facets are unchanged.
