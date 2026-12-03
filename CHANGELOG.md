@@ -82,6 +82,11 @@ the dates of the drafts.
   said "by default the sole input and the sole output" for both.
 - CLI specification, section 6.3 rule 3: a runner SHOULD warn when a
   connected additional input was never attached (it is still discarded).
+- CLI specification, section 9.3: `validate` compiles the target as `run`
+  would with the same `--input`/`--output` bindings (now accepted by
+  `validate`): unbound optional ports are disconnected; outputs that
+  `run` will need are a note when no `--output` is given; hints give the
+  command-line fix.
 
 ### Changed
 
