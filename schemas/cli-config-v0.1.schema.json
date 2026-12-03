@@ -58,27 +58,6 @@
           "mediaType": {
             "type": "string",
             "minLength": 1
-          },
-          "batch": {
-            "description": "PROPOSED (RFC 0003): present on the input of a pipe that declares batch mode. Each line of that stream is then a non-empty JSON array of at most maxItems items. The values are the effective settings of this node execution.",
-            "type": "object",
-            "required": [
-              "maxItems",
-              "maxWaitMs"
-            ],
-            "properties": {
-              "maxItems": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 1000000
-              },
-              "maxWaitMs": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 3600000
-              }
-            },
-            "additionalProperties": false
           }
         },
         "additionalProperties": false,
@@ -200,6 +179,27 @@
     "token": {
       "type": "string",
       "minLength": 1
+    },
+    "batch": {
+      "description": "Present exactly when the pipe runs in batch mode (CLI specification, section 5.1): the effective settings of this node execution. The pipe's input and its item-stream outputs then carry one JSON array per line.",
+      "type": "object",
+      "required": [
+        "maxItems",
+        "maxWaitMs"
+      ],
+      "properties": {
+        "maxItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "maxWaitMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600000
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

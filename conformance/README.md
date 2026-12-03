@@ -99,11 +99,15 @@ A runner that does not implement a capability (`windows`, `arrow`,
 **Batch mode.** `manifests/{valid,invalid}/batch-*` and
 `pipelines/{valid,invalid}/batch-*` cover the declaration, its
 preconditions and the tighten-only rule for node settings. The run
-fixtures use only Starlark scripts; `manifests/valid/batch-executable-proposed`
-is a valid manifest whose delivery needs the **proposed** array framing of
-the CLI specification, so
-a runner without it reports `E_UNSUPPORTED` there and counts the case as
-skipped. Run fixtures pin `batch` per test (Test specification, section
+fixtures use only Starlark scripts, the one runtime every runner has
+without installing anything. `manifests/valid/batch-executable` and
+`batch-script-r` are validated only. The array-per-line framing of
+subprocess pipes (CLI specification, section 5.1) has **no portable run
+fixtures**: there is no interpreter that every platform provides, and the
+run fixtures need no grants. It is verified by implementation-level tests
+(in the reference Go runner: `adapter/exec` against `sh`, `python3` and a
+Go helper process, and the `examples/batch-python` and `examples/batch-r`
+packages). Run fixtures pin `batch` per test (Test specification, section
 3.4) to vary the slicing; they never assert where slice boundaries fall,
 because the delivery rule leaves that to the runner. The wait timer
 (`maxWaitMs` with a slow producer), bounded pending size and cancellation
@@ -143,8 +147,7 @@ NDJSON.
   writing, with one exception: the batch-mode fixtures (`*/batch-*`,
   `runs/batch`) were added together with the reference Go runner's
   implementation of the feature and are executed by its conformance
-  harness (every manifest, pipeline and run case passes there, except
-  `batch-executable-proposed`, which it skips as unsupported). For the
+  harness (every manifest, pipeline and run case passes there). For the
   older fixtures: the Starlark sources (`mask.star`, the lowercase expression, the
   failure and window-summary scripts, and the `expr` parameters of the map,
   filter and split tests) were executed with go.starlark.net through a

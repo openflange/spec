@@ -20,6 +20,6 @@ permissions:
 ---
 # Embed
 
-Batch mode on an `executable`: the manifest is valid. Delivery uses the **proposed** array framing of the CLI specification (section 5.1); a runner that does not implement it reports `E_UNSUPPORTED` and this case counts as skipped. The executable here is a placeholder; this fixture is validated, not run.
+Batch mode on an `executable`: the process receives one JSON array per line and writes one JSON array per line (CLI specification, section 5.1). The executable here is a placeholder; this fixture is validated, not run.
 
 Implements the [OpenFlange](https://openflange.org/) specification.
