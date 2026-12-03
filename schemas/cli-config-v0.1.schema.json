@@ -212,6 +212,20 @@
         }
       },
       "additionalProperties": false
+    },
+    "usage": {
+      "description": "Proposed: an endpoint to which the executable may POST one JSON object of usage counters, with the bearer token of this configuration.",
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
     }
   }
 }
