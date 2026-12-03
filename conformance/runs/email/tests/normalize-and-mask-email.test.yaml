@@ -79,3 +79,13 @@ tests:
     expect:
       status: failed
       error: {"code": "E_PARAM"}
+  - name: "character with two code points is E_PARAM through the composite"
+    description: "The composite declares the same minLength/maxLength as mask-email and passes the value with $param."
+    parameters: {"character": "**"}
+    inputs:
+      email:
+        values:
+          - "Alice@Example.COM"
+    expect:
+      status: failed
+      error: {"code": "E_PARAM"}

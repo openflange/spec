@@ -1,0 +1,3 @@
+description: "minLength must be a non-negative integer (manifest schema)."
+errors: [E_MANIFEST]
+stage: schema

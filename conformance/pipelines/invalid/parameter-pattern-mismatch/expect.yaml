@@ -1,0 +1,3 @@
+errors: [E_PARAM]
+stage: semantic
+description: "code is \"de\" but the declared pattern is ^[A-Z]+$ (slug satisfies its unanchored pattern)."

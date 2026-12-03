@@ -398,6 +398,21 @@
         },
         "maximum": {
           "type": "number"
+        },
+        "minLength": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Strings: minimum length in Unicode code points."
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Strings: maximum length in Unicode code points."
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Strings: regular expression (RE2 syntax), unanchored."
         }
       },
       "required": [

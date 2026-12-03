@@ -1,0 +1,3 @@
+description: "minLength, maxLength and pattern are only allowed on parameters of type string (pipe spec 7)."
+errors: [E_MANIFEST]
+stage: semantic

@@ -334,8 +334,8 @@ tests:
     expect:
       status: failed
       error: {"code": "E_PARAM"}
-  - name: "character with two code points fails"
-    description: "The v0.1 parameter model cannot express 'exactly one code point', so the implementation rejects the value with fail() when the first item is processed. No error code is asserted: a runner may report E_RUNTIME (implementation failure) and a future manifest revision may make this E_PARAM."
+  - name: "character with two code points is E_PARAM"
+    description: "character declares minLength 1 and maxLength 1 (lengths in Unicode code points), so the value is rejected before the run starts."
     parameters: {"character": "**"}
     inputs:
       email:
@@ -343,8 +343,9 @@ tests:
           - "alice@example.com"
     expect:
       status: failed
-  - name: "empty character fails"
-    description: "The v0.1 parameter model cannot express 'exactly one code point', so the implementation rejects the value with fail() when the first item is processed. No error code is asserted: a runner may report E_RUNTIME (implementation failure) and a future manifest revision may make this E_PARAM."
+      error: {"code": "E_PARAM"}
+  - name: "empty character is E_PARAM"
+    description: "character declares minLength 1 and maxLength 1 (lengths in Unicode code points), so the value is rejected before the run starts."
     parameters: {"character": ""}
     inputs:
       email:
@@ -352,3 +353,16 @@ tests:
           - "alice@example.com"
     expect:
       status: failed
+      error: {"code": "E_PARAM"}
+  - name: "character of one code point but four UTF-8 bytes satisfies maxLength 1"
+    description: "Lengths are counted in Unicode code points, not bytes or UTF-16 units."
+    parameters: {"character": "\U0001F642", "preserveFirst": 0, "preserveLast": 0}
+    inputs:
+      email:
+        values:
+          - "ab@x.io"
+    expect:
+      outputs:
+        email:
+          values:
+            - "\U0001F642\U0001F642@x.io"

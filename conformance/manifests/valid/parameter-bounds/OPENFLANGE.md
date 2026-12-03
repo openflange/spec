@@ -8,7 +8,7 @@ outputs:
   email: {schema: {format: json-schema, definition: {type: string}}}
   rejected: {required: false}
 parameters:
-  character: {type: string, default: "*", description: Exactly one Unicode code point.}
+  character: {type: string, default: "*", minLength: 1, maxLength: 1, description: Exactly one Unicode code point.}
   preserveFirst: {type: integer, default: 1, minimum: 0, maximum: 8}
   preserveLast: {type: integer, default: 1, minimum: 0, maximum: 8}
   mode: {type: string, enum: [middle, all], default: middle}

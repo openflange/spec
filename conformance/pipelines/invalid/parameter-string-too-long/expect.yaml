@@ -1,0 +1,3 @@
+errors: [E_PARAM]
+stage: semantic
+description: "character is two code points long but the declared maxLength is 1."

@@ -15,7 +15,9 @@ parameters:
   character:
     type: string
     default: "*"
-    description: Replacement character; exactly one Unicode code point (checked by the implementation).
+    minLength: 1
+    maxLength: 1
+    description: Replacement character; exactly one Unicode code point.
   preserveFirst: {type: integer, default: 1, minimum: 0, maximum: 8, description: Leading code points of the local part to keep.}
   preserveLast: {type: integer, default: 1, minimum: 0, maximum: 8, description: Trailing code points of the local part to keep.}
 implementation:

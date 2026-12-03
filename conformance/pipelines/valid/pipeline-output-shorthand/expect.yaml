@@ -1,0 +1,2 @@
+errors: []
+description: "Pipeline outputs in the shorthand string form (masked, normalized) mixed with the object form (rejected); equivalent to valid/branching-broadcast."

@@ -1,0 +1,3 @@
+description: "A default must satisfy its own declaration: \"de\" does not match the pattern."
+errors: [E_MANIFEST]
+stage: semantic

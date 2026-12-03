@@ -30,12 +30,32 @@ the dates of the drafts.
   collection definitions) and checks that entry file names are the
   tilde-v1 encoding of their key.
 
-### Not yet applied
-
-- Baseline amendments 1 to 3 (parameter `minLength`/`maxLength`/`pattern`,
-  length-prefixed lock integrity input, shorthand string form for pipeline
-  `outputs`) are accepted in `project/CONTRACT-BASELINE.md` but are not yet
-  reflected in the specifications, schemas and fixtures.
+- **Parameters** (baseline amendment 1): `minLength`, `maxLength` and
+  `pattern` for `string` parameters, in the pipe specification (section 7)
+  and `pipe-v0.1.schema.json`. Lengths are counted in Unicode code points;
+  `pattern` is RE2 syntax, unanchored. `mask-email.character` now declares
+  `minLength: 1, maxLength: 1`, so `"**"` and `""` are `E_PARAM`.
+- **Lock integrity** (baseline amendment 2): the hash input is
+  length-prefixed, `<path> 0x00 <decimal byte length> 0x00 <content>` per
+  file in sorted path order. Lock specification section 4 has a worked
+  example whose hash is recomputed by `tools/validate.py` from
+  `examples/lock-integrity/`. Integrity values computed with the earlier
+  draft rule are no longer valid.
+- **Pipeline outputs** (baseline amendment 3): the shorthand string form
+  (`email: mask.outputs.email`) is accepted, in the pipeline specification
+  (section 3.5) and `pipeline-v0.1.schema.json`.
+- Conformance fixtures for the above. New: manifests
+  `valid/parameter-string-constraints` and
+  `invalid/parameter-{default-violates-maxlength,default-violates-pattern,minlength-above-maxlength,minlength-negative,minlength-on-integer,pattern-not-a-regex}`;
+  pipelines `valid/parameter-string-constraints`,
+  `valid/pipeline-output-shorthand` and
+  `invalid/parameter-{pattern-mismatch,string-too-long,string-too-short}`.
+  Removed: pipelines `invalid/pipeline-output-shorthand` (now valid).
+  Changed expectations: in `runs/email`, `character: "**"` and `""` now
+  expect `E_PARAM`, with one new test through the composite and one for a
+  four-byte single code point. Every copy of the `mask-email` manifest in
+  the fixtures gained `minLength: 1, maxLength: 1` on `character`; the
+  expectations of those cases are unchanged.
 
 ## [0.1.0-draft] - 2026-12-03
 

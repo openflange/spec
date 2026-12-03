@@ -18,7 +18,7 @@ outputs:
           value: true
           reason: {type: string}
 parameters:
-  character: {type: string, default: "*", description: Exactly one Unicode code point.}
+  character: {type: string, default: "*", minLength: 1, maxLength: 1, description: Exactly one Unicode code point.}
   preserveFirst: {default: 1, minimum: 0, maximum: 8}
   preserveLast: {type: integer, default: 1, minimum: 0, maximum: 8}
 implementation:

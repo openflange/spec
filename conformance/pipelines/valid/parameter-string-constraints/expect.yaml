@@ -1,0 +1,2 @@
+errors: []
+description: "Literals satisfying minLength, maxLength (counted in code points) and pattern."

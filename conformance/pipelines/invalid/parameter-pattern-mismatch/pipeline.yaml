@@ -1,0 +1,12 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  tag:
+    pipe: ./pipes/tag-record
+    inputs:
+      in: {from: inputs.records}
+    parameters:
+      slug: abc
+      code: de
+outputs:
+  out:
+    from: tag.outputs.out

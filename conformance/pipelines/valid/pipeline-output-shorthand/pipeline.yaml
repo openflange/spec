@@ -1,0 +1,13 @@
+nodes:
+  lowercase:
+    pipe: ./pipes/lowercase
+    inputs:
+      text: inputs.email
+  mask:
+    pipe: ./pipes/mask-email
+    inputs:
+      email: lowercase.outputs.text
+outputs:
+  masked: mask.outputs.email
+  normalized: lowercase.outputs.text
+  rejected: {from: mask.outputs.rejected}

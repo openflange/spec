@@ -1,3 +1,0 @@
-errors: [E_MANIFEST]
-stage: schema
-description: "The shorthand string form is accepted for node inputs only; pipeline outputs use the object form `{from: ...}`."

@@ -250,9 +250,9 @@ def manifest_semantic_errors(fm: dict, body: str) -> set[str]:
         if impl.get("stdout") is not None and impl["stdout"] not in outs:
             errs.add("E_MANIFEST")
     for name, par in (fm.get("parameters") or {}).items():
-        if "default" in par and param_value_errors(par, par["default"]):
+        if param_declaration_errors(par):
             errs.add("E_MANIFEST")
-        if "minimum" in par and "maximum" in par and par["minimum"] > par["maximum"]:
+        elif "default" in par and param_value_errors(par, par["default"]):
             errs.add("E_MANIFEST")
     return errs
 
@@ -276,6 +276,36 @@ def param_value_errors(par: dict, value) -> bool:
             return True
         if "maximum" in par and value > par["maximum"]:
             return True
+    if t == "string":  # lengths are counted in Unicode code points (Python str length)
+        if "minLength" in par and len(value) < par["minLength"]:
+            return True
+        if "maxLength" in par and len(value) > par["maxLength"]:
+            return True
+        if "pattern" in par:
+            try:
+                if not re.search(par["pattern"], value):
+                    return True
+            except re.error:
+                return True
+    return False
+
+
+def param_declaration_errors(par: dict) -> bool:
+    """Structural rules for a parameter declaration that the schema cannot express."""
+    string_keys = [k for k in ("minLength", "maxLength", "pattern") if k in par]
+    if string_keys and par.get("type") != "string":
+        return True
+    if "minLength" in par and "maxLength" in par and par["minLength"] > par["maxLength"]:
+        return True
+    if "pattern" in par:
+        if re.search(r"\(\?[=!<]|\\[1-9]", par["pattern"]):
+            return True  # lookaround and backreferences are not RE2
+        try:
+            re.compile(par["pattern"])
+        except re.error:
+            return True
+    if "minimum" in par and "maximum" in par and par["minimum"] > par["maximum"]:
+        return True
     return False
 
 
@@ -857,6 +887,7 @@ def check_pipeline(ws: Workspace, doc: dict, base: Path, external: Pipe | None, 
     # pipeline outputs
     outs = doc.get("outputs") or {}
     for name, mapping in outs.items():
+        mapping = {"from": mapping} if isinstance(mapping, str) else mapping
         prod = source(mapping["from"], f"outputs.{name}")
         if external is not None:
             if name not in external.outputs:
@@ -1166,6 +1197,39 @@ def check_sibling_registry(schemas: Schemas, rep: Report):
         rep.check(not problems, f"../registry/dist/index.ndjson ({len(lines)} lines)", problems)
 
 
+def lock_integrity(manifest: Path) -> str:
+    """Integrity of a package pipe per lock spec section 4 (length-prefixed)."""
+    fm = load_yaml(split_manifest(manifest.read_text(encoding="utf-8"))[0])
+    impl = fm.get("implementation") or {}
+    files = {"OPENFLANGE.md"}
+    if impl.get("path"):
+        files.add(impl["path"])
+    c0 = (impl.get("command") or [""])[0]
+    if "/" in c0:
+        files.add(c0)
+    for ports in (fm.get("inputs") or {}, fm.get("outputs") or {}):
+        for port in ports.values():
+            if "path" in ((port or {}).get("schema") or {}):
+                files.add(port["schema"]["path"])
+    norm = sorted((re.sub(r"^(\./)+", "", f).encode("utf-8") for f in files))
+    h = __import__("hashlib").sha256()
+    for rel_path in norm:
+        content = (manifest.parent / rel_path.decode("utf-8")).read_bytes()
+        h.update(rel_path + b"\x00" + str(len(content)).encode("ascii") + b"\x00" + content)
+    return "sha256-" + h.hexdigest()
+
+
+def check_lock_example(rep: Report):
+    manifest = ROOT / "examples" / "lock-integrity" / "OPENFLANGE.md"
+    spec = ROOT / "specs" / "lock" / "v0.1.md"
+    if not manifest.exists() or not spec.exists():
+        rep.fail("examples/lock-integrity", "missing")
+        return
+    got = lock_integrity(manifest)
+    rep.check(got in spec.read_text(encoding="utf-8"), "lock spec worked example hash matches examples/lock-integrity",
+              f"computed {got}, which does not appear in specs/lock/v0.1.md")
+
+
 def ndjson_problems(path: Path) -> list[str]:
     raw = path.read_bytes()
     out = []
@@ -1208,6 +1272,8 @@ def main(argv: list[str]) -> int:
 
     rep.section("baseline examples")
     check_baseline(schemas, rep)
+
+    check_lock_example(rep)
 
     ws = Workspace(schemas)
     rep.section("std manifests in specs/std/v0.1.md")
