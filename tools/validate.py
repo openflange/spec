@@ -1129,7 +1129,7 @@ def check_conformance_runs(ws: Workspace, rep: Report):
 def check_sibling_registry(schemas: Schemas, rep: Report):
     """Validate the sibling registry repository (read-only) when it is checked out next to this one."""
     reg = ROOT.parent / "registry"
-    if not (reg / "pipes").is_dir():
+    if not (reg / "pipes").is_dir() or not (reg / "publishers").is_dir():
         print("  note  sibling registry repository not found; skipped")
         return
     def one(path: Path, kind: str, pointer: str = "", data=None):
@@ -1140,9 +1140,20 @@ def check_sibling_registry(schemas: Schemas, rep: Report):
         except (DocError, json.JSONDecodeError) as e:
             problems = [str(e)]
         rep.check(not problems, f"../registry/{path.relative_to(reg)} [{kind}]", problems)
-    for path in sorted(reg.glob("pipes/**/*.yaml")):
+    # inGitDB layout (registry spec 3.2): records only, never the collection definitions.
+    entries = sorted((reg / "pipes" / "$records").glob("*.yaml"))
+    publishers = sorted((reg / "publishers" / "$records").glob("*.yaml"))
+    rep.check(bool(entries) and bool(publishers), "../registry has pipes/$records and publishers/$records",
+              "no record files found; is the registry in the inGitDB layout?")
+    for path in entries:
         one(path, "registry-entry")
-    for path in sorted(reg.glob("publishers/*.yaml")):
+        try:
+            data = load_yaml(path.read_bytes())
+            want = f"{data.get('publisher')}~2F{data.get('name')}.yaml"
+            rep.check(path.name == want, f"../registry/{path.relative_to(reg)} file name is the tilde-v1 key", f"expected {want}")
+        except DocError:
+            pass
+    for path in publishers:
         one(path, "registry-publisher")
     if (reg / "dist" / "index.json").is_file():
         one(reg / "dist" / "index.json", "registry-index")

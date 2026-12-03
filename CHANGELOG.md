@@ -12,7 +12,30 @@ the dates of the drafts.
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- Registry specification, section 3.2: the on-disk layout is now specified.
+  The public registry is an inGitDB database with collections `pipes` and
+  `publishers`, record files `pipes/$records/<publisher>~2F<name>.yaml`
+  (key `<publisher>/<name>`, `key_encoding: tilde-v1`) and
+  `publishers/$records/<publisher>.yaml`, two-layer validation
+  (`ingitdb validate`, then the registry's own checks), quoted date
+  strings, and `x-` keys only when declared in the collection definition.
+  Optional publication as an OpenVaultDB database is described; for the
+  public registry it is prepared, not yet live. The logical model, entry
+  fields, index and facets are unchanged, and private or federated
+  registries only need to produce the same portable index.
+- `tools/validate.py`: the sibling-registry check reads
+  `pipes/$records/*.yaml` and `publishers/$records/*.yaml` (not the
+  collection definitions) and checks that entry file names are the
+  tilde-v1 encoding of their key.
+
+### Not yet applied
+
+- Baseline amendments 1 to 3 (parameter `minLength`/`maxLength`/`pattern`,
+  length-prefixed lock integrity input, shorthand string form for pipeline
+  `outputs`) are accepted in `project/CONTRACT-BASELINE.md` but are not yet
+  reflected in the specifications, schemas and fixtures.
 
 ## [0.1.0-draft] - 2026-12-03
 
@@ -83,8 +106,6 @@ stated; window framing and processing-time windows are `proposed`.
 - The run fixtures have not yet been executed by an OpenFlange runner. They
   are checked statically by `tools/validate.py`; see `conformance/README.md`
   for what was cross-checked and how.
-- The registry's on-disk layout (inGitDB) is being finalised and is not yet
-  specified; the logical model is.
 - Deferred, not specified in v0.1: event-time watermarks, session windows,
   checkpointing and recovery, distributed scheduling, WASM
   implementations, HTTP stream reconnect, dynamic ports.

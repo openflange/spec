@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openflange.org/schemas/registry-entry-v0.1.schema.json",
   "title": "OpenFlange registry entry (v0.1)",
-  "description": "Schema of pipes/<publisher>/<name>.yaml in a registry repository, openflange.org/registry/v0.1.",
+  "description": "Schema of a registry pipe entry, openflange.org/registry/v0.1 (public registry: pipes/$records/<publisher>~2F<name>.yaml).",
   "$ref": "#/$defs/entry",
   "unevaluatedProperties": false,
   "$defs": {

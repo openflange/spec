@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openflange.org/schemas/registry-publisher-v0.1.schema.json",
   "title": "OpenFlange registry publisher (v0.1)",
-  "description": "Schema of publishers/<publisher>.yaml in a registry repository.",
+  "description": "Schema of a registry publisher record (public registry: publishers/$records/<publisher>.yaml).",
   "type": "object",
   "properties": {
     "spec": {

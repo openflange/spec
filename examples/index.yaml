@@ -7,7 +7,7 @@ examples:
   - {file: baseline/http-session-request.json, schema: http-session-request}    # brief section 8, verbatim
   - {file: baseline/http-session-response.json, schema: http-session-response}  # brief section 8, timestamp filled in
   - {file: baseline/test.yaml, schema: test}                         # baseline section 8 (without the mutually exclusive alternatives)
-  - {file: baseline/registry-entry.yaml, schema: registry-entry}     # baseline section 9, dummy revision and hash
+  - {file: baseline/registry-entry.yaml, schema: registry-entry}     # baseline section 9, dummy revision and hash, date quoted (amendment 8)
   - {file: baseline/registry-publisher.yaml, schema: registry-publisher}
   - {file: baseline/lock.yaml, schema: lock}                         # baseline section 4, dummy hash
   - {file: baseline/package.yaml, schema: package}                   # baseline section 1

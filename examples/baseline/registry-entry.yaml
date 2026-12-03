@@ -15,5 +15,5 @@ versions:
     manifest: https://raw.githubusercontent.com/openflange/openflange-go/0000000000000000000000000000000000000000/examples/email/pipes/lowercase/OPENFLANGE.md
     revision: "0000000000000000000000000000000000000000"
     integrity: sha256-0000000000000000000000000000000000000000000000000000000000000000
-    publishedAt: 2026-12-03
+    publishedAt: "2026-12-03"
     deprecated: false
