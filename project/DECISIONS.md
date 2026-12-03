@@ -14,3 +14,5 @@ Decisions marked **(unguided)** were made by the orchestrator without explicit f
 | D8 | 2026-12-03 | Deploy the three sites to openflange.org/.dev/.com once they build and pass tests. | Founder instruction (chat, 2026-12-03). |
 | D9 | 2026-12-03 | DataTug changes are delivered as draft PRs from wb worktrees, not merged. **(unguided)** | DataTug gates require human SpecScore approval; release is automatic on main. |
 | D10 | 2026-12-03 | DataTug's DuckDB materialisations are called "pipeline datasets" to avoid the existing recordset meaning of "dataset". **(unguided)** | Audit risk 1. |
+| D11 | 2026-12-03 | Positioning: DataTug is the tool to build pipelines visually and execute them using different databases as sources; OpenFlange stays an independent standard that works without it. | Founder statement (chat, 2026-12-03). Drives DataTug scope: database query sources and the visual designer are the core of M6/M7. |
+| D12 | 2026-12-03 | Websites sell the problem first and teach through small scoped examples (email masking as the running example); visual quality targets the best open-standard sites. | Founder instruction (chat, 2026-12-03). |
