@@ -19,11 +19,13 @@ implementation in Go is being developed separately.
   0.1.0-draft` and `status: experimental`. Individual features carry their
   own maturity label (`proposed`, `experimental`, `stable`, `deprecated`).
   Window framing and processing-time windows are `proposed`.
-- **Nothing has been published or released.** The repositories are local
-  working copies. No `openflange` GitHub organisation exists yet, and the
-  `openflange.org`, `openflange.dev` and `openflange.com` sites referenced
-  in the documents are not live. URLs under those domains (including
-  schema `$id`s) are identifiers, not working links.
+- **Published as drafts, not released.** The repositories are public under
+  [github.com/openflange](https://github.com/openflange), and the sites
+  [openflange.org](https://openflange.org/) (standard),
+  [openflange.dev](https://openflange.dev/) (developers) and
+  [openflange.com](https://openflange.com/) (directory) are live. There is
+  no tagged release yet; the reference CLI installs from source.
+  Schema `$id`s and spec identifiers resolve to pages on openflange.org.
 - **No trademark clearance** has been performed for the name. See
   [BRAND.md](BRAND.md) (draft).
 - Drafts may change incompatibly; see [COMPATIBILITY.md](COMPATIBILITY.md).
