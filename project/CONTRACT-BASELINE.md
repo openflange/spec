@@ -445,8 +445,12 @@ versions:
     publishedAt: 2026-12-03
     deprecated: false
 ```
-Generated on merge: `index.json` (`{spec, generatedAt, commit, pipes:[entry +
-latest]}`), `index.ndjson` (one entry per line), static detail pages and a
+Publisher file `publishers/<publisher>.yaml`: `{spec, publisher, type:
+user|org, owners: [github logins]}`. `versions` are listed ascending (oldest
+first); `publishedAt` is optional.
+
+Generated on merge: `index.json` (`{spec, generatedAt, commit?, pipes:[entry + id: "<publisher>/<name>" +
+latest: "<version string>"]}`, sorted by id), `index.ndjson` (one entry per line), `facets.json` (distinct languages/runtimes/licences/distribution types/media types/publishers/keywords with counts), static detail pages and a
 Pagefind index. Private/federated registries use the same format; the CLI
 takes `--registry <url|path>` / `OPENFLANGE_REGISTRY` (default
 `https://openflange.com/index.json`, which is NOT live yet — offline/local
