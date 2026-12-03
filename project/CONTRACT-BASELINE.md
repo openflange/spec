@@ -38,6 +38,8 @@ keywords: [email]                     # optional
 maturity: experimental                # proposed|experimental|stable|deprecated
 scope: record                         # record|window|dataset (processing scope, default record)
 requires: [windows]                   # mandatory features; a runner MUST reject unknown ones
+cardinality: one-to-one               # one-to-one | any (default any). one-to-one = exactly one output item per input item, in order
+deterministic: true                   # default false. true = same input + parameters always give the same output; no I/O
 inputs:  {<port>: Port}               # port name ^[a-zA-Z][a-zA-Z0-9_]{0,63}$
 outputs: {<port>: Port}
 parameters: {<name>: Parameter}
@@ -45,6 +47,16 @@ implementation: Implementation        # REQUIRED
 permissions: Permissions              # optional, default none
 x-<vendor>-<name>: any                # namespaced extensions
 ```
+
+**Function-like pipes.** A pipe with exactly one input, exactly one output,
+`scope: record`, `cardinality: one-to-one` and `deterministic: true` is
+*function-like*: hosts (query languages such as TugQL, spreadsheets, UIs) MAY
+call it as a scalar function. `expression` implementations are one-to-one by
+construction. For other implementations a runner MUST enforce a declared
+`cardinality: one-to-one` at run time (an item that yields zero or several
+outputs fails with `E_RUNTIME`). `deterministic` is a declaration the runner
+cannot verify in general; hosts that depend on it SHOULD only accept in-process
+implementations with no permissions. See RFC 0002.
 
 Kinds by ports: *source* = no inputs, ≥1 outputs; *sink* = ≥1 inputs, no
 outputs; otherwise *pipe* needs ≥1 of each. A manifest with neither is invalid.
