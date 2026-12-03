@@ -12,7 +12,7 @@
    GitHub org exists yet.
 4. Commit your work locally on `main` of your repo in small logical commits
    (conventional-commit style). End every commit message with:
-   `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>` and
+   the `Co-Authored-By:` line for the model the agent runs on (as given in its brief) and
    `Claude-Session: https://claude.ai/code/session_01K8jGCUieWASSz836eVFbgs`
 5. Tooling: Go 1.27, Node 22, pnpm 12, python3, uv, jq, curl exist. There is
    no system gcc/docker/R. `source ~/.local/share/openflange-tools/env.sh`
