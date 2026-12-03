@@ -9,9 +9,10 @@ Legend: ✅ done · 🔄 in progress · ⏳ waiting · ⛔ blocked. Evidence liv
 | M2 | Go core (manifest, compiler, runner, std, lock, tests, CLI) | baseline | Go core | 🔄 |
 | M3 | Protocols (multi-port CLI endpoints, HTTP server + client) | M2 | protocol engineer | ⏳ |
 | M4 | Examples (R, npm, DuckDB, Python HTTP, Go multi-port, LLM/decision) + conformance run | M2, M3, M1 fixtures | examples | ⏳ |
-| M5 | Registry tooling + three Astro sites + deployment | baseline | registry / web | 🔄 |
+| M5 | Registry tooling + three Astro sites + deployment | baseline | registry / web | 🔄 registry ✅ pushed; sites in progress |
 | M6 | DataTug backend (CLI, server API, query source, DuckDB datasets) | M2, M3 | DataTug backend | ⏳ |
 | M7 | DataTug UI (library, designer, previews, monitor) | M6 API | DataTug frontend | ⏳ |
+| M6b | TugQL pipes MVP in dal-go/dalgo (`pipes (` header, bar chain after a closed query, injected catalog + runner); DataTug wires it to the OpenFlange runner | baseline, M2 for wiring | TugQL pipes engineer | 🔄 draft PR, not merged |
 | M8 | Verification (e2e demo, security review, regressions) | all | reviewer + orchestrator | ⏳ |
 | M9 | Release readiness | M8 | orchestrator | ⏳ |
 
