@@ -1,0 +1,200 @@
+# SPDX-License-Identifier: Apache-2.0
+# Batch mode: identical expectations under different slice sizes.
+# Batch boundaries are not semantic, so every test below that completes
+# expects the same output for the same input.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "same output: declared settings (maxItems 100, maxWaitMs 50)"
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+          - "carol@Example.ORG"
+          - "dave@sub.example.net"
+          - "eve@x.io"
+          - "frank@example.com"
+          - "grace@y.dev"
+    expect:
+      outputs:
+        domain:
+          values:
+            - "example.com"
+            - "x.io"
+            - "Example.ORG"
+            - "sub.example.net"
+            - "x.io"
+            - "example.com"
+            - "y.dev"
+          count: 7
+  - name: "same output: one item per slice"
+    batch: {"maxItems": 1}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+          - "carol@Example.ORG"
+          - "dave@sub.example.net"
+          - "eve@x.io"
+          - "frank@example.com"
+          - "grace@y.dev"
+    expect:
+      outputs:
+        domain:
+          values:
+            - "example.com"
+            - "x.io"
+            - "Example.ORG"
+            - "sub.example.net"
+            - "x.io"
+            - "example.com"
+            - "y.dev"
+          count: 7
+  - name: "same output: slices of three with a remainder"
+    batch: {"maxItems": 3}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+          - "carol@Example.ORG"
+          - "dave@sub.example.net"
+          - "eve@x.io"
+          - "frank@example.com"
+          - "grace@y.dev"
+    expect:
+      outputs:
+        domain:
+          values:
+            - "example.com"
+            - "x.io"
+            - "Example.ORG"
+            - "sub.example.net"
+            - "x.io"
+            - "example.com"
+            - "y.dev"
+          count: 7
+  - name: "same output: slices of three, never waiting"
+    batch: {"maxItems": 3, "maxWaitMs": 0}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+          - "carol@Example.ORG"
+          - "dave@sub.example.net"
+          - "eve@x.io"
+          - "frank@example.com"
+          - "grace@y.dev"
+    expect:
+      outputs:
+        domain:
+          values:
+            - "example.com"
+            - "x.io"
+            - "Example.ORG"
+            - "sub.example.net"
+            - "x.io"
+            - "example.com"
+            - "y.dev"
+          count: 7
+  - name: "same output: one slice larger than the input"
+    batch: {"maxItems": 100, "maxWaitMs": 0}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+          - "carol@Example.ORG"
+          - "dave@sub.example.net"
+          - "eve@x.io"
+          - "frank@example.com"
+          - "grace@y.dev"
+    expect:
+      outputs:
+        domain:
+          values:
+            - "example.com"
+            - "x.io"
+            - "Example.ORG"
+            - "sub.example.net"
+            - "x.io"
+            - "example.com"
+            - "y.dev"
+          count: 7
+  - name: "same output: exactly the input size"
+    batch: {"maxItems": 7}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+          - "carol@Example.ORG"
+          - "dave@sub.example.net"
+          - "eve@x.io"
+          - "frank@example.com"
+          - "grace@y.dev"
+    expect:
+      outputs:
+        domain:
+          values:
+            - "example.com"
+            - "x.io"
+            - "Example.ORG"
+            - "sub.example.net"
+            - "x.io"
+            - "example.com"
+            - "y.dev"
+          count: 7
+  - name: "empty input: no slice is delivered and the run completes"
+    inputs:
+      email: {values: []}
+    expect:
+      outputs:
+        domain:
+          values: []
+          count: 0
+  - name: "empty input with pinned settings"
+    batch: {"maxItems": 3}
+    inputs:
+      email: {values: []}
+    expect:
+      outputs:
+        domain:
+          values: []
+          count: 0
+  - name: "a single item is a slice of one"
+    batch: {"maxItems": 3}
+    inputs:
+      email:
+        values:
+          - "solo@x.io"
+    expect:
+      outputs:
+        domain:
+          values:
+            - "x.io"
+          count: 1
+  - name: "loosening maxItems is refused"
+    description: "A consumer may only tighten: the pipe declares maxItems 100."
+    batch: {"maxItems": 101}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+    expect:
+      status: failed
+      error: {code: E_PARAM}
+  - name: "loosening maxWaitMs is refused"
+    description: "A consumer may only tighten: the pipe declares maxWaitMs 50."
+    batch: {"maxWaitMs": 51}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+    expect:
+      status: failed
+      error: {code: E_PARAM}

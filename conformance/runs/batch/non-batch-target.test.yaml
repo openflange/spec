@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# `batch` pinned for a target that does not declare batch mode is E_PARAM:
+# a consumer cannot switch batch mode on.
+spec: openflange.org/test/v0.1
+pipe: ../email/pipes/lowercase
+tests:
+  - name: "batch settings on a per-item expression pipe are refused"
+    batch: {"maxItems": 10}
+    inputs:
+      text:
+        values:
+          - "A"
+    expect:
+      status: failed
+      error: {code: E_PARAM}
+  - name: "the same pipe without batch settings runs per item"
+    inputs:
+      text:
+        values:
+          - "A"
+    expect:
+      outputs:
+        text:
+          values:
+            - "a"
+          count: 1

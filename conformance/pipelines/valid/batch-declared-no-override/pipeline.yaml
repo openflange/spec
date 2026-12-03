@@ -1,0 +1,8 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  domain:
+    pipe: ./pipes/domain-of
+    inputs:
+      email: {from: inputs.email}
+outputs:
+  domain: {from: domain.outputs.domain}

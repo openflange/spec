@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: Apache-2.0
+# Batch mode composed with `cardinality: one-to-one`: each slice must yield
+# exactly as many outputs as it has inputs (E_RUNTIME otherwise).
+# With status failed only `schema` assertions are portable.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "well-behaved input completes: declared settings"
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+          - "c"
+          - "d"
+    expect:
+      outputs:
+        out:
+          values:
+            - "A"
+            - "B"
+            - "C"
+            - "D"
+          count: 4
+  - name: "well-behaved input completes: one item per slice"
+    batch: {"maxItems": 1}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+          - "c"
+          - "d"
+    expect:
+      outputs:
+        out:
+          values:
+            - "A"
+            - "B"
+            - "C"
+            - "D"
+          count: 4
+  - name: "well-behaved input completes: slices of three"
+    batch: {"maxItems": 3}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "b"
+          - "c"
+          - "d"
+    expect:
+      outputs:
+        out:
+          values:
+            - "A"
+            - "B"
+            - "C"
+            - "D"
+          count: 4
+  - name: "a slice with fewer outputs than inputs fails: declared settings"
+    inputs:
+      in:
+        values:
+          - "a"
+          - "drop"
+          - "c"
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          schema: {"enum": ["A", "C"]}
+  - name: "a slice with more outputs than inputs fails: declared settings"
+    inputs:
+      in:
+        values:
+          - "a"
+          - "twice"
+          - "c"
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          schema: {"enum": ["A", "TWICE", "C"]}
+  - name: "a slice with fewer outputs than inputs fails: one item per slice"
+    batch: {"maxItems": 1}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "drop"
+          - "c"
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          schema: {"enum": ["A", "C"]}
+  - name: "a slice with more outputs than inputs fails: one item per slice"
+    batch: {"maxItems": 1}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "twice"
+          - "c"
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          schema: {"enum": ["A", "TWICE", "C"]}
+  - name: "a slice with fewer outputs than inputs fails: slices of three"
+    batch: {"maxItems": 3}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "drop"
+          - "c"
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          schema: {"enum": ["A", "C"]}
+  - name: "a slice with more outputs than inputs fails: slices of three"
+    batch: {"maxItems": 3}
+    inputs:
+      in:
+        values:
+          - "a"
+          - "twice"
+          - "c"
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          schema: {"enum": ["A", "TWICE", "C"]}
+  - name: "the counts are checked per slice, not over the whole stream"
+    description: "Two input items and two output items in total, but the first slice yields none: one-to-one holds per slice."
+    batch: {"maxItems": 1}
+    inputs:
+      in:
+        values:
+          - "drop"
+          - "twice"
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          schema: {"enum": ["TWICE"]}
+  - name: "empty input completes"
+    inputs:
+      in: {values: []}
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0

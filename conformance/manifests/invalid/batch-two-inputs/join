@@ -1,0 +1,3 @@
+#!/bin/sh
+# Placeholder; this fixture is validated, not run.
+exec cat

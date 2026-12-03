@@ -1,0 +1,20 @@
+spec: openflange.org/pipeline/v0.1
+nodes:
+  domain:
+    pipe: ../domain-of
+    inputs:
+      email: {from: inputs.email}
+    batch: {maxItems: 2, maxWaitMs: 0}
+  words:
+    pipe: ../split-words
+    inputs:
+      text: {from: domain.outputs.domain}
+    batch: {maxItems: 3}
+  upper:
+    pipe: std:map
+    inputs:
+      in: {from: words.outputs.word}
+    parameters:
+      expr: item.upper()
+outputs:
+  out: {from: upper.outputs.out}

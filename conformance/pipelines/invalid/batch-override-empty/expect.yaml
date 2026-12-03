@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "A node `batch` must set at least one of maxItems and maxWaitMs."

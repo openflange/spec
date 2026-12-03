@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: Apache-2.0
+# Batch mode return rule (pipe/v0.1 section 9.5): a non-None return value
+# must be a list (or tuple) of output items.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "a returned list is emitted element by element"
+    batch: {"maxItems": 3}
+    inputs:
+      in:
+        values:
+          - 1
+          - "two"
+          - {"three": 3}
+          - [4, 4]
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - "two"
+            - {"three": 3}
+            - [4, 4]
+          count: 4
+  - name: "a returned tuple is accepted"
+    parameters: {"mode": "tuple"}
+    batch: {"maxItems": 3}
+    inputs:
+      in:
+        values:
+          - 1
+          - "two"
+          - {"three": 3}
+          - [4, 4]
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - "two"
+            - {"three": 3}
+            - [4, 4]
+          count: 4
+  - name: "returning None emits nothing"
+    parameters: {"mode": "none"}
+    inputs:
+      in:
+        values:
+          - 1
+          - "two"
+          - {"three": 3}
+          - [4, 4]
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "emit() works in batch mode; an empty returned list adds nothing"
+    parameters: {"mode": "emit"}
+    batch: {"maxItems": 3}
+    inputs:
+      in:
+        values:
+          - 1
+          - "two"
+          - {"three": 3}
+          - [4, 4]
+    expect:
+      outputs:
+        out:
+          values:
+            - 1
+            - "two"
+            - {"three": 3}
+            - [4, 4]
+          count: 4
+  - name: "an item that is itself a list survives inside the returned list"
+    batch: {"maxItems": 1}
+    inputs:
+      in:
+        values:
+          - [1, 2]
+          - [3]
+    expect:
+      outputs:
+        out:
+          values:
+            - [1, 2]
+            - [3]
+          count: 2
+  - name: "returning a string instead of a list fails"
+    parameters: {"mode": "scalar"}
+    inputs:
+      in:
+        values:
+          - 1
+          - "two"
+          - {"three": 3}
+          - [4, 4]
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          count: 0
+  - name: "returning a dict instead of a list fails"
+    parameters: {"mode": "dict"}
+    inputs:
+      in:
+        values:
+          - 1
+          - "two"
+          - {"three": 3}
+          - [4, 4]
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        out:
+          count: 0

@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "`batch.maxWaitMs` must be an integer of at least 0."

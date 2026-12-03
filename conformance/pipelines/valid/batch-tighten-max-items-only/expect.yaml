@@ -1,0 +1,2 @@
+errors: []
+description: "A node tightens maxItems only; the declared maxWaitMs (50) stays in force."

@@ -90,10 +90,24 @@ local Starlark pipes and `std:` references, need no grants and no network.
 | `runs/optional-ports` | Disabled optional outputs; a disconnected optional input |
 | `runs/failure-after-output` | `failed` status after output was produced |
 | `runs/windows` | `std:window`: tumbling, sliding, partitioned, final partial windows, a window-scope consumer (**proposed**) |
+| `runs/batch` | Batch mode (**experimental**, feature `batch`): Starlark `process_batch` pipes run under several pinned slice sizes (1, 2, 3, larger than the input) with identical expected output; `cardinality: one-to-one` checked per slice; the list return rule; empty input; tighten-only settings; `batch` on targets without batch mode |
 | `runs/std` | Standard pipes: map, filter, limit, skip, distinct, select, rename, cast, batch, unbatch, merge, split, csv-decode, csv-encode, json-parse, json-format, validate-schema |
 
-A runner that does not implement a capability (`windows`, `arrow`) reports
-the affected tests as skipped and names the capability.
+A runner that does not implement a capability (`windows`, `arrow`,
+`batch`) reports the affected tests as skipped and names the capability.
+
+**Batch mode.** `manifests/{valid,invalid}/batch-*` and
+`pipelines/{valid,invalid}/batch-*` cover the declaration, its
+preconditions and the tighten-only rule for node settings. The run
+fixtures use only Starlark scripts; `manifests/valid/batch-executable-proposed`
+is a valid manifest whose delivery needs the **proposed** array framing, so
+a runner without it reports `E_UNSUPPORTED` there and counts the case as
+skipped. Run fixtures pin `batch` per test (Test specification, section
+3.4) to vary the slicing; they never assert where slice boundaries fall,
+because the delivery rule leaves that to the runner. The wait timer
+(`maxWaitMs` with a slow producer), bounded pending size and cancellation
+during a wait cannot be expressed portably and are implementation-level
+tests.
 
 ## Not covered by portable fixtures
 
@@ -125,7 +139,12 @@ NDJSON.
   `tools/validate.py`, which is an independent (Python) reading of the
   specifications, not a runner.
 - Run fixtures: **not executed by any OpenFlange runner** at the time of
-  writing. The Starlark sources (`mask.star`, the lowercase expression, the
+  writing, with one exception: the batch-mode fixtures (`*/batch-*`,
+  `runs/batch`) were added together with the reference Go runner's
+  implementation of the feature and are executed by its conformance
+  harness (every manifest, pipeline and run case passes there, except
+  `batch-executable-proposed`, which it skips as unsupported). For the
+  older fixtures: the Starlark sources (`mask.star`, the lowercase expression, the
   failure and window-summary scripts, and the `expr` parameters of the map,
   filter and split tests) were executed with go.starlark.net through a
   Python binding under a shim of the Starlark binding; window, CSV decode

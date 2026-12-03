@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "There is no minimum batch size in v0.1; `minItems` is not a key of `batch` (unknown keys are rejected unless prefixed x-)."

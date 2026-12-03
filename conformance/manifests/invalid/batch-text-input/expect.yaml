@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: semantic
+description: "Batch mode slices items; the single input must be of kind records, values or windows, not text."

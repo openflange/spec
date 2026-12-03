@@ -1,0 +1,2 @@
+errors: []
+description: "A node tightens both batch settings of a pipe that declares maxItems 100, maxWaitMs 50. The plan shows the effective settings {maxItems: 16, maxWaitMs: 0}."

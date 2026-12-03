@@ -1,0 +1,3 @@
+errors: [E_PARAM]
+stage: semantic
+description: "`batch` on a node whose pipe does not declare batch mode: a consumer cannot switch batch mode on."

@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: semantic
+description: "Batch mode applies to pipes with exactly one input port in v0.1; this pipe declares two."

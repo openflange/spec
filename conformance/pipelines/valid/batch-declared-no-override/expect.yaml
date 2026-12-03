@@ -1,0 +1,2 @@
+errors: []
+description: "A batch-mode pipe used without node settings: the declared settings are the effective ones."

@@ -1,0 +1,295 @@
+# SPDX-License-Identifier: Apache-2.0
+# Batch mode with cardinality `any`: a slice yields any number of items on
+# any output, and the output streams do not depend on the slicing.
+spec: openflange.org/test/v0.1
+tests:
+  - name: "same output on both ports: declared settings (maxItems 4)"
+    inputs:
+      text:
+        values:
+          - "the quick brown fox"
+          - ""
+          - 42
+          - "jumps"
+          - "over the  lazy dog"
+          - null
+          - "a b c d e f g"
+          - {"k": "v"}
+          - "end"
+    expect:
+      outputs:
+        word:
+          values:
+            - "the"
+            - "quick"
+            - "brown"
+            - "fox"
+            - "jumps"
+            - "over"
+            - "the"
+            - "lazy"
+            - "dog"
+            - "a"
+            - "b"
+            - "c"
+            - "d"
+            - "e"
+            - "f"
+            - "g"
+            - "end"
+          count: 17
+        rejected:
+          values:
+            - {"value": 42, "reason": "not a string"}
+            - {"value": null, "reason": "not a string"}
+            - {"value": {"k": "v"}, "reason": "not a string"}
+          count: 3
+  - name: "same output on both ports: one item per slice"
+    batch: {"maxItems": 1}
+    inputs:
+      text:
+        values:
+          - "the quick brown fox"
+          - ""
+          - 42
+          - "jumps"
+          - "over the  lazy dog"
+          - null
+          - "a b c d e f g"
+          - {"k": "v"}
+          - "end"
+    expect:
+      outputs:
+        word:
+          values:
+            - "the"
+            - "quick"
+            - "brown"
+            - "fox"
+            - "jumps"
+            - "over"
+            - "the"
+            - "lazy"
+            - "dog"
+            - "a"
+            - "b"
+            - "c"
+            - "d"
+            - "e"
+            - "f"
+            - "g"
+            - "end"
+          count: 17
+        rejected:
+          values:
+            - {"value": 42, "reason": "not a string"}
+            - {"value": null, "reason": "not a string"}
+            - {"value": {"k": "v"}, "reason": "not a string"}
+          count: 3
+  - name: "same output on both ports: slices of three"
+    batch: {"maxItems": 3}
+    inputs:
+      text:
+        values:
+          - "the quick brown fox"
+          - ""
+          - 42
+          - "jumps"
+          - "over the  lazy dog"
+          - null
+          - "a b c d e f g"
+          - {"k": "v"}
+          - "end"
+    expect:
+      outputs:
+        word:
+          values:
+            - "the"
+            - "quick"
+            - "brown"
+            - "fox"
+            - "jumps"
+            - "over"
+            - "the"
+            - "lazy"
+            - "dog"
+            - "a"
+            - "b"
+            - "c"
+            - "d"
+            - "e"
+            - "f"
+            - "g"
+            - "end"
+          count: 17
+        rejected:
+          values:
+            - {"value": 42, "reason": "not a string"}
+            - {"value": null, "reason": "not a string"}
+            - {"value": {"k": "v"}, "reason": "not a string"}
+          count: 3
+  - name: "same output on both ports: slices of two"
+    batch: {"maxItems": 2}
+    inputs:
+      text:
+        values:
+          - "the quick brown fox"
+          - ""
+          - 42
+          - "jumps"
+          - "over the  lazy dog"
+          - null
+          - "a b c d e f g"
+          - {"k": "v"}
+          - "end"
+    expect:
+      outputs:
+        word:
+          values:
+            - "the"
+            - "quick"
+            - "brown"
+            - "fox"
+            - "jumps"
+            - "over"
+            - "the"
+            - "lazy"
+            - "dog"
+            - "a"
+            - "b"
+            - "c"
+            - "d"
+            - "e"
+            - "f"
+            - "g"
+            - "end"
+          count: 17
+        rejected:
+          values:
+            - {"value": 42, "reason": "not a string"}
+            - {"value": null, "reason": "not a string"}
+            - {"value": {"k": "v"}, "reason": "not a string"}
+          count: 3
+  - name: "optional output disabled: non-strings are skipped"
+    batch: {"maxItems": 3}
+    inputs:
+      text:
+        values:
+          - "the quick brown fox"
+          - ""
+          - 42
+          - "jumps"
+          - "over the  lazy dog"
+          - null
+          - "a b c d e f g"
+          - {"k": "v"}
+          - "end"
+    expect:
+      outputs:
+        word:
+          values:
+            - "the"
+            - "quick"
+            - "brown"
+            - "fox"
+            - "jumps"
+            - "over"
+            - "the"
+            - "lazy"
+            - "dog"
+            - "a"
+            - "b"
+            - "c"
+            - "d"
+            - "e"
+            - "f"
+            - "g"
+            - "end"
+          count: 17
+        rejected:
+          disabled: true
+  - name: "a slice that yields nothing"
+    inputs:
+      text:
+        values:
+          - ""
+          - 1
+          - 2
+    expect:
+      outputs:
+        word:
+          values: []
+          count: 0
+        rejected:
+          values:
+            - {"value": 1, "reason": "not a string"}
+            - {"value": 2, "reason": "not a string"}
+          count: 2
+  - name: "empty input"
+    batch: {"maxItems": 2}
+    inputs:
+      text: {values: []}
+    expect:
+      outputs:
+        word:
+          values: []
+          count: 0
+        rejected:
+          values: []
+          count: 0
+  - name: "the slice size never exceeds the declared maxItems"
+    description: "23 items against maxItems 4: the script fails on any slice longer than 4 or empty."
+    inputs:
+      text:
+        values:
+          - "w0"
+          - "w1"
+          - "w2"
+          - "w3"
+          - "w4"
+          - "w5"
+          - "w6"
+          - "w7"
+          - "w8"
+          - "w9"
+          - "w10"
+          - "w11"
+          - "w12"
+          - "w13"
+          - "w14"
+          - "w15"
+          - "w16"
+          - "w17"
+          - "w18"
+          - "w19"
+          - "w20"
+          - "w21"
+          - "w22"
+    expect:
+      outputs:
+        word:
+          values:
+            - "w0"
+            - "w1"
+            - "w2"
+            - "w3"
+            - "w4"
+            - "w5"
+            - "w6"
+            - "w7"
+            - "w8"
+            - "w9"
+            - "w10"
+            - "w11"
+            - "w12"
+            - "w13"
+            - "w14"
+            - "w15"
+            - "w16"
+            - "w17"
+            - "w18"
+            - "w19"
+            - "w20"
+            - "w21"
+            - "w22"
+          count: 23

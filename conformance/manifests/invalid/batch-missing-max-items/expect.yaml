@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "`batch` is present without `maxItems`, which is REQUIRED (pipe/v0.1 section 5.7)."

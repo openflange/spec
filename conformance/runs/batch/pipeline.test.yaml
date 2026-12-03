@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Batch-mode nodes inside a pipeline, each with tightened settings, feeding a
+# per-item standard pipe. Streams between nodes carry single items; slicing
+# is private to each batch-mode node.
+spec: openflange.org/test/v0.1
+pipe: pipeline/pipeline.yaml
+tests:
+  - name: "two batch-mode nodes with node settings, then std:map"
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+          - "bob@x.io"
+          - "carol@Example.ORG"
+          - "dave@sub.example.net"
+          - "eve@x.io"
+          - "frank@example.com"
+          - "grace@y.dev"
+    expect:
+      outputs:
+        out:
+          values:
+            - "EXAMPLE.COM"
+            - "X.IO"
+            - "EXAMPLE.ORG"
+            - "SUB.EXAMPLE.NET"
+            - "X.IO"
+            - "EXAMPLE.COM"
+            - "Y.DEV"
+          count: 7
+  - name: "empty input"
+    inputs:
+      email: {values: []}
+    expect:
+      outputs:
+        out:
+          values: []
+          count: 0
+  - name: "test-level batch settings on a pipeline target are refused"
+    description: "A pipeline file does not declare batch mode; its nodes carry their own settings."
+    batch: {"maxItems": 1}
+    inputs:
+      email:
+        values:
+          - "alice@example.com"
+    expect:
+      status: failed
+      error: {code: E_PARAM}

@@ -1,0 +1,3 @@
+errors: [E_PARAM]
+stage: semantic
+description: "A node may only tighten batch settings: the pipe declares maxItems 100, the node asks for 500."

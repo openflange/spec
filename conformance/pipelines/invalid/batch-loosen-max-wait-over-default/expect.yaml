@@ -1,0 +1,3 @@
+errors: [E_PARAM]
+stage: semantic
+description: "The pipe declares only maxItems, so its maxWaitMs is the default 0 (never wait); a node cannot introduce a wait."

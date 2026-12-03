@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "`batch.maxItems` must be an integer of at least 1."
