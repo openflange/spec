@@ -80,6 +80,8 @@ the dates of the drafts.
   and no binding), a `script` in r, python or node binds its first-declared
   input and output (8.3); every other port uses the loopback endpoints. It
   said "by default the sole input and the sole output" for both.
+- CLI specification, section 6.3 rule 3: a runner SHOULD warn when a
+  connected additional input was never attached (it is still discarded).
 
 ### Changed
 
