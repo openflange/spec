@@ -254,6 +254,9 @@ def manifest_semantic_errors(fm: dict, body: str) -> set[str]:
         if fm["batch"].get("delivery") == "file" and not (
                 itype == "executable" or (itype == "script" and impl.get("language") != "starlark")):
             errs.add("E_MANIFEST")
+    if impl.get("usage") is True and itype == "script" and impl.get("language") == "starlark":
+        # CLI specification, section 5.3: the usage endpoint belongs to the process protocol.
+        errs.add("E_MANIFEST")
     if itype == "executable":
         # Per-batch placeholders (CLI specification, section 5.2); `{{` is a literal brace.
         toks = [t for arg in impl.get("command") or [] if isinstance(arg, str)

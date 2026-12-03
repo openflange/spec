@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "`implementation.usage` must be a boolean."

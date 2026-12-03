@@ -19,3 +19,24 @@ tests:
       outputs:
         text:
           file: "expected-compact.ndjson"
+  - name: "text assertions: length bounds and a pattern over the whole output"
+    description: "Experimental structural assertions for text outputs (Test specification, section 5): the length is counted in Unicode code points over all chunks; the pattern matches somewhere unless anchored."
+    inputs:
+      text:
+        text: "{ \"name\" : \"Zoë\" }\n[ 1 , 2 ]"
+    expect:
+      outputs:
+        text:
+          minLength: 21
+          maxLength: 21
+          pattern: '^\{"name":"Zoë"\}\n\[1,2\]\n$'
+  - name: "text assertions combine with file"
+    inputs:
+      text:
+        text: "{ \"a\" : 1 }\n[ 1 , 2 ]"
+    expect:
+      outputs:
+        text:
+          file: "expected-compact.ndjson"
+          minLength: 1
+          pattern: '\[1,2\]'

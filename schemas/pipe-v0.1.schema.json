@@ -533,6 +533,10 @@
                 "type": "string",
                 "minLength": 1
               },
+              "usage": {
+                "type": "boolean",
+                "description": "Experimental: ask the runner for the usage reporting endpoint (CLI specification, section 5.3)."
+              },
               "entrypoint": {
                 "type": "string",
                 "minLength": 1,
@@ -574,6 +578,10 @@
                   "minLength": 1
                 },
                 "minItems": 1
+              },
+              "usage": {
+                "type": "boolean",
+                "description": "Experimental: ask the runner for the usage reporting endpoint (CLI specification, section 5.3)."
               },
               "stdin": {
                 "type": "string",

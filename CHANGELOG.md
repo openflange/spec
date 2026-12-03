@@ -34,10 +34,39 @@ the dates of the drafts.
   - Schemas: `pipe` (`batch`, `batchOverride`), `pipeline`, `plan`, `test`,
     `cli-config`. Conformance: `manifests/*/batch-*`,
     `pipelines/*/batch-*`, `runs/batch/`.
-- CLI specification 5: optional `usage: {url}` in the configuration
-  (**proposed**) for usage counters reported by an executable.
-- Test specification 5: structural assertions `minLength`, `maxLength`,
-  `pattern` on `text` outputs (**proposed**).
+- **Usage reporting endpoint** (CLI specification 5.3, experimental;
+  was proposed in section 5). `usage: {url}` in `OPENFLANGE_CONFIG`; an
+  executable `POST`s one or more JSON objects — numbers are counters and
+  are summed, strings are labels — with the configuration's bearer token.
+  Offered to every executable with additional ports and, for single-port
+  pipes, when the manifest sets the new `implementation.usage: true`
+  (`executable`, and `script` outside Starlark; pipe specification 8).
+  Status codes, limits (64 KiB, 64 members) and the rule that a report
+  never fails a run and is never logged are specified. Schemas: `pipe`
+  (`implementation.usage`), `cli-config`. Conformance:
+  `manifests/valid/usage-{executable,script-python}`,
+  `manifests/invalid/usage-{on-starlark,on-expression,not-a-boolean}`.
+- **Text assertions** (test specification 5, experimental; were proposed):
+  `minLength`, `maxLength` and `pattern` on `text` outputs. The `test`
+  schema now accepts them in `expect.outputs` (it only described them
+  before). Conformance: two tests in `runs/std/json-roundtrip`.
+- **Batch mode, follow-ups to RFC 0003** (experimental):
+  - CLI specification 9.1: `--batch [<node>=]<maxItems>[,<maxWaitMs>]` on
+    `run` and `validate` tightens batch settings from the command line
+    (`E_PARAM` when it would loosen them); `openflange test --batch`
+    applies to tests that pin no `batch` of their own (test specification
+    3.4).
+  - Pipeline specification 10 and the `run-report` schema: per-node
+    `batch` statistics (`batches`, `maxBatchItems`, `avgBatchItems`,
+    `waitFlushes`, `maxFlushes`, `eofFlushes`, `highWaterItems`).
+  - CLI specification 5.1: on a `windows` input one window frame is one
+    item of a batch (proposed, like window framing).
+  - CLI specification 5.2: a runner refuses file delivery with
+    `E_UNSUPPORTED`, before reading data, when the temporary directory is
+    missing, not writable or has an unsafe path, and should not keep in
+    memory the items it has written to a batch file.
+  - RFC 0003 records the above and resolves its open question on usage
+    counters.
 
 ### Fixed
 

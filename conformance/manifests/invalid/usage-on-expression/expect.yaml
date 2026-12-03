@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: schema
+description: "`usage` is a key of `executable` and `script` implementations only."

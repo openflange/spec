@@ -175,6 +175,21 @@
                   },
                   "disabled": {
                     "const": true
+                  },
+                  "minLength": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Experimental: text outputs only."
+                  },
+                  "maxLength": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Experimental: text outputs only."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "format": "regex",
+                    "description": "Experimental: text outputs only."
                   }
                 },
                 "patternProperties": {
@@ -199,7 +214,10 @@
                     "count": false,
                     "schema": false,
                     "ordered": false,
-                    "tolerance": false
+                    "tolerance": false,
+                    "minLength": false,
+                    "maxLength": false,
+                    "pattern": false
                   }
                 }
               },
@@ -309,17 +327,17 @@
         "minLength": {
           "type": "integer",
           "minimum": 0,
-          "description": "Proposed: text outputs only."
+          "description": "Experimental: text outputs only."
         },
         "maxLength": {
           "type": "integer",
           "minimum": 0,
-          "description": "Proposed: text outputs only."
+          "description": "Experimental: text outputs only."
         },
         "pattern": {
           "type": "string",
           "format": "regex",
-          "description": "Proposed: text outputs only."
+          "description": "Experimental: text outputs only."
         }
       },
       "patternProperties": {

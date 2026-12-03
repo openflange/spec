@@ -214,7 +214,7 @@
       "additionalProperties": false
     },
     "usage": {
-      "description": "Proposed: an endpoint to which the executable may POST one JSON object of usage counters, with the bearer token of this configuration.",
+      "description": "Experimental: an endpoint to which the executable may POST JSON objects of usage counters, with the bearer token of this configuration (CLI specification, section 5.3).",
       "type": "object",
       "required": [
         "url"

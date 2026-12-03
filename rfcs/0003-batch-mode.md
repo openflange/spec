@@ -55,6 +55,12 @@ builtins cannot declare it. And a caution: `maxItems: 1` is *slower* than
 no batch mode for a subprocess (6,600 – 9,400 against 64,000 – 118,000
 records/s in the Python case), because batch delivery is request/answer.
 
+These were single runs of different pipes. A systematic comparison — one
+transformation in R, Python, Node.js, DuckDB and Starlark at batch sizes
+from 1 to 100,000, both delivery modes, every output verified — is
+`benchmarks/batch/` in `openflange-go`, with its results, charts and a
+section on choosing `maxItems` and `maxWaitMs`.
+
 ## Proposal
 
 ### The declaration
@@ -151,6 +157,37 @@ declared ones; a larger value is `E_PARAM`, as is `batch` on a pipe that
 does not declare batch mode. `delivery` cannot be changed by a consumer.
 The execution plan shows the effective settings per node.
 
+An invoker is a consumer too. The reference CLI takes
+`--batch [<node>=]<maxItems>[,<maxWaitMs>]` on `run` and `validate`
+(CLI specification, section 9.1) and `--batch <maxItems>[,<maxWaitMs>]`
+on `test`; the value is applied after the node's own settings and may
+only tighten them (`E_PARAM` otherwise). That is how one finds a good
+`maxItems` for a pipe without editing its manifest.
+
+### What the run report says
+
+For every node that ran in batch mode the run report carries `batch`
+(Pipeline specification, section 10): the number of slices, the largest
+and the mean slice, how many slices were closed because they were full,
+because `maxWaitMs` expired or because the input ended, and the largest
+number of items the node held at once. A pipe whose slices are mostly
+closed by the wait is limited by its producer, not by `maxItems`; one
+whose mean slice is far below `maxItems` at the end of a short run simply
+had little input.
+
+### Usage counters
+
+A batch-mode executable that pays per call — the reason many of them
+exist — reports what the calls cost through the usage endpoint of the CLI
+protocol (CLI specification, section 5.3; `implementation.usage: true`
+for a pipe without additional ports) in either delivery mode. The
+acknowledgement of a batch file may carry `"usage"` as well.
+
+### Window frames
+
+On an input of kind `windows` (proposed) one window frame is one item of a
+slice in both delivery modes; `maxItems` counts frames.
+
 ### Delivery by implementation
 
 **Starlark script** — `def process_batch(items, params)`: called once per
@@ -232,8 +269,8 @@ file. `OPENFLANGE_CONFIG.batch` carries `"delivery": "file"` and `"dir"`.
 | Situation | Code |
 |---|---|
 | `batch` malformed; on a pipe with ≠ 1 input, a non-item or variadic input; on `builtin`, `expression`, `pipeline`, `http`; `delivery: file` on Starlark; a placeholder that is unknown, used without `delivery: file`, or `{batch.output}` without `{batch.input}` | `E_MANIFEST` |
-| A node or test loosens the settings, or sets `batch` for a pipe that does not declare it | `E_PARAM` |
-| The runner cannot batch this implementation type | `E_UNSUPPORTED` |
+| A node, a test or the command line loosens the settings, or sets `batch` for a pipe that does not declare it | `E_PARAM` |
+| The runner cannot batch this implementation type; with `delivery: file`, the temporary directory is missing, not writable or has an unsafe path | `E_UNSUPPORTED` |
 | An output line that is not a JSON array; an invalid batch output file | `E_FORMAT` |
 | A line that is not an acknowledgement (file delivery); standard output written although `{batch.output}` is used | `E_PROTOCOL` |
 | A missing or extra answer; a one-to-one count mismatch; a missing output file; `{"ok": false}`; a non-zero exit | `E_RUNTIME` |
@@ -244,7 +281,9 @@ file. `OPENFLANGE_CONFIG.batch` carries `"delivery": "file"` and `"dir"`.
 `pipe-v0.1`: `batch` (`maxItems`, `maxWaitMs`, `delivery`) and
 `batchOverride`; `pipeline-v0.1`: node `batch`; `plan-v0.1`: node `batch`;
 `test-v0.1`: test `batch`; `cli-config-v0.1`: top-level `batch`
-(`maxItems`, `maxWaitMs`, `delivery`, `dir`).
+(`maxItems`, `maxWaitMs`, `delivery`, `dir`); `run-report-v0.1`: node
+`batch` (slice statistics); `pipe-v0.1`: `implementation.usage` on
+`executable` and `script`.
 
 ## Compatibility
 
@@ -305,9 +344,10 @@ runner: injected clock and a deliberately slow pipe; `sh`, `awk`,
 
 ## Open questions
 
-- Whether `usage` in the file-delivery acknowledgement should be available
-  to `lines` delivery too (today: the proposed `usage.url` of the CLI
-  configuration).
+- ~~Whether `usage` in the file-delivery acknowledgement should be
+  available to `lines` delivery too.~~ Resolved: the usage endpoint of the
+  CLI protocol (CLI specification, section 5.3, experimental) serves both
+  delivery modes and pipes without batch mode.
 - Whether a runner should warn when the effective `maxItems` is so small
   that batch mode is slower than per-record streaming.
 

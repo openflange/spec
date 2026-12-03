@@ -96,6 +96,13 @@ local Starlark pipes and `std:` references, need no grants and no network.
 A runner that does not implement a capability (`windows`, `arrow`,
 `batch`) reports the affected tests as skipped and names the capability.
 
+**Usage reporting.** `manifests/{valid,invalid}/usage-*` cover the
+`implementation.usage` key (CLI specification, section 5.3); the endpoint
+itself needs a subprocess and is exercised by the reference
+implementation's own tests. **Text assertions** (`minLength`,
+`maxLength`, `pattern`; experimental) are used by two tests of
+`runs/std/json-roundtrip`.
+
 **Batch mode.** `manifests/{valid,invalid}/batch-*` and
 `pipelines/{valid,invalid}/batch-*` cover the declaration, its
 preconditions and the tighten-only rule for node settings. The run

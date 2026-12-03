@@ -1,0 +1,3 @@
+errors: [E_MANIFEST]
+stage: semantic
+description: "`usage: true` asks for an endpoint of the CLI protocol; a Starlark script runs inside the runner and has no process to report from."
