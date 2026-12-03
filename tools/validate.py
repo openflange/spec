@@ -474,9 +474,56 @@ def check_doc_examples(schemas: Schemas, rep: Report):
     rep.check(count > 0, "tagged examples found in specs", "no openflange:<kind> examples found")
 
 
+SPEC_NAMES = ["pipe", "pipeline", "cli", "http", "registry", "std", "test", "lock", "package", "layout"]
+SPEC_URL = "https://openflange.org/"
+
+
+def heading_slugs(text: str) -> set[str]:
+    """Fragment identifiers of a Markdown document (the rule stated in each spec, section 1.2)."""
+    slugs: set[str] = set()
+    in_fence = False
+    for line in text.split("\n"):
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+        m = None if in_fence else re.match(r"^#{1,6}\s+(.*?)\s*#*$", line)
+        if m:
+            title = re.sub(r"[`*]", "", m.group(1)).lower()
+            slug = re.sub(r"[^a-z0-9 _-]", "", title).replace(" ", "-")
+            slugs.add(slug)
+    return slugs
+
+
+def check_spec_structure(rep: Report):
+    """Self-containment rules: published-at statement, At a glance, minimal example, absolute cross-references."""
+    texts = {n: (ROOT / "specs" / n / "v0.1.md").read_text(encoding="utf-8") for n in SPEC_NAMES
+             if (ROOT / "specs" / n / "v0.1.md").exists()}
+    slugs = {n: heading_slugs(t) for n, t in texts.items()}
+    for name, text in texts.items():
+        problems = []
+        if f"This document is published at <{SPEC_URL}{name}/v0.1>" not in text:
+            problems.append("missing published-at statement")
+        for heading in ("## At a glance", "## Minimal example", "## 1. Introduction", "### 1.2 Citing this document"):
+            if heading not in text:
+                problems.append(f"missing heading {heading!r}")
+        if re.search(r"\]\((\.\./|#)", text):
+            problems.append("relative cross-reference; use absolute https://openflange.org/<name>/v0.1#anchor links")
+        if re.search(r"!\[[^\]]*\]\(", re.sub(r"`[^`\n]*`", "", text)):
+            problems.append("images are not allowed in specifications")
+        for m in re.finditer(r"https://openflange\.org/([a-z]+)/v0\.1(?:#([A-Za-z0-9_-]+))?", text):
+            target, frag = m.group(1), m.group(2)
+            if target not in texts:
+                problems.append(f"link to unknown specification {target!r}")
+            elif frag and frag not in slugs[target]:
+                problems.append(f"broken anchor {target}/v0.1#{frag}")
+        for m in re.finditer(r"https://openflange\.org/schemas/([A-Za-z0-9._-]+\.json)", text):
+            if not (ROOT / "schemas" / m.group(1)).exists():
+                problems.append(f"link to missing schema {m.group(1)}")
+        rep.check(not problems, f"specs/{name}/v0.1.md structure and cross-references", sorted(set(problems)))
+
+
 def check_spec_frontmatter(rep: Report):
     want = ["title", "spec", "version", "status", "updated", "summary"]
-    for name in ["pipe", "pipeline", "cli", "http", "registry", "std", "test", "lock"]:
+    for name in SPEC_NAMES:
         path = ROOT / "specs" / name / "v0.1.md"
         if not path.exists():
             rep.fail(f"specs/{name}/v0.1.md", "missing")
@@ -1141,6 +1188,9 @@ def main(argv: list[str]) -> int:
 
     rep.section("spec frontmatter")
     check_spec_frontmatter(rep)
+
+    rep.section("spec structure and cross-references")
+    check_spec_structure(rep)
 
     rep.section("tagged examples in documents")
     check_doc_examples(schemas, rep)
