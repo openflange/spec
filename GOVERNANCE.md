@@ -47,8 +47,9 @@ No maintainers other than the founder have been appointed yet.
    opening an issue that presents new information. Repeating earlier
    arguments is not new information.
 4. **Security-sensitive issues** may be discussed privately until a fix is
-   available; the outcome is then documented publicly. A private reporting
-   channel has not been set up yet.
+   available; the outcome is then documented publicly. They are reported
+   privately through GitHub private vulnerability reporting, as described in
+   the [security policy](https://github.com/openflange/.github/blob/main/SECURITY.md).
 
 There is no voting body and no fixed comment period in v0.x. As a guide, an
 RFC that affects a feature labelled `experimental` should stay open for at
@@ -102,7 +103,7 @@ conformance claims is in [BRAND.md](BRAND.md) (draft).
 
 ## Licensing and brand
 
-Licences are fixed per kind of artefact ([LICENSE](LICENSE)). The brand
+Licences are fixed per kind of artefact ([LICENSING.md](LICENSING.md)). The brand
 policy ([BRAND.md](BRAND.md)) is a draft; trademark clearance has not been
 performed. Contribution terms ([CONTRIBUTING.md](CONTRIBUTING.md)) are a
 draft.

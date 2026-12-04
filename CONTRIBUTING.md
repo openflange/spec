@@ -7,9 +7,13 @@ Thank you for helping with OpenFlange. This repository holds the
 specifications, schemas, RFCs and portable conformance fixtures. Runner
 code lives elsewhere.
 
-Note that the project is not yet published: there is no public GitHub
-organisation or issue tracker at the time of writing. The flow below is
-how contributions are intended to work once there is.
+The project is developed in the open on GitHub, in the
+[openflange](https://github.com/openflange) organisation. Its repositories
+are public: this one is <https://github.com/openflange/spec>, and its
+issue tracker is <https://github.com/openflange/spec/issues>. Report
+security vulnerabilities privately, as described in the
+[security policy](https://github.com/openflange/.github/blob/main/SECURITY.md),
+not in a public issue.
 
 ## What kind of change is it?
 
@@ -102,12 +106,15 @@ external hosts.
 
 Do not include secrets, tokens or personal data in examples or fixtures.
 Use obviously synthetic data and reserved domains such as `example.com`.
-A private channel for reporting security issues has not been set up yet.
+Report security issues privately through GitHub private vulnerability
+reporting (<https://github.com/openflange/spec/security/advisories/new>),
+as described in the
+[security policy](https://github.com/openflange/.github/blob/main/SECURITY.md).
 
 ## Licensing of contributions (draft)
 
 By contributing you agree that your contribution is licensed under the
-same terms as the material it modifies (see [LICENSE](LICENSE)):
+same terms as the material it modifies (see [LICENSING.md](LICENSING.md)):
 
 - specification text, RFCs and other documentation: **CC BY 4.0**;
 - schemas, tools, code, code examples and conformance fixtures:
