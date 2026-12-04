@@ -8,7 +8,7 @@ Status: **experimental**, like the specifications. Window fixtures exercise
 a **proposed** feature. The fixtures were written before any runner
 existed; see "What has and has not been verified" below.
 
-Licence: Apache-2.0 (see the repository `LICENSE`).
+Licence: Apache-2.0 (see the repository `LICENSING.md` and `LICENSE-APACHE`).
 
 ## Layout
 

@@ -22,7 +22,7 @@ project may adopt later. No logo exists at the time of writing.
 ## What the licences do and do not cover
 
 The specifications are licensed under CC BY 4.0 and the schemas, tools and
-fixtures under Apache-2.0 (see [LICENSE](LICENSE)). Those licences cover
+fixtures under Apache-2.0 (see [LICENSING.md](LICENSING.md)). Those licences cover
 copyright. Neither grants any right in the marks.
 
 ## Intended permitted uses (no permission needed)

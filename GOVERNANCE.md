@@ -102,7 +102,7 @@ conformance claims is in [BRAND.md](BRAND.md) (draft).
 
 ## Licensing and brand
 
-Licences are fixed per kind of artefact ([LICENSE](LICENSE)). The brand
+Licences are fixed per kind of artefact ([LICENSING.md](LICENSING.md)). The brand
 policy ([BRAND.md](BRAND.md)) is a draft; trademark clearance has not been
 performed. Contribution terms ([CONTRIBUTING.md](CONTRIBUTING.md)) are a
 draft.

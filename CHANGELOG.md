@@ -90,6 +90,15 @@ the dates of the drafts.
 
 ### Changed
 
+- Registry specification, sections 3.2 and 8 (editorial): the default
+  public index `https://openflange.com/index.json` is live; the public
+  registry is listed in the OpenVaultDB Directory as a draft and is not yet
+  served through OpenVaultDB.
+- Repository layout (no licensing change): the full licence texts moved
+  from `LICENSES/` to `LICENSE-APACHE` and `LICENSE-CC-BY` so that hosting
+  platforms detect them, and the summary of what is licensed how moved from
+  `LICENSE` to `LICENSING.md`. `CONTRIBUTING.md` names the public GitHub
+  organisation and issue tracker.
 - Registry specification, section 3.2: the on-disk layout is now specified.
   The public registry is an inGitDB database with collections `pipes` and
   `publishers`, record files `pipes/$records/<publisher>~2F<name>.yaml`

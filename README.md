@@ -140,11 +140,11 @@ OpenFlange is founder-led with public RFCs and pull requests. See
 
 ## Licence
 
-The material is licensed by kind; see [LICENSE](LICENSE).
+The material is licensed by kind; see [LICENSING.md](LICENSING.md).
 
 - Specifications and documentation: CC BY 4.0
-  ([LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt)).
+  ([LICENSE-CC-BY](LICENSE-CC-BY)).
 - Schemas, tools, conformance fixtures, examples and code snippets:
-  Apache-2.0 ([LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)).
+  Apache-2.0 ([LICENSE-APACHE](LICENSE-APACHE)).
 
 Authors of pipes choose their own licences.
