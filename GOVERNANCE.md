@@ -47,8 +47,9 @@ No maintainers other than the founder have been appointed yet.
    opening an issue that presents new information. Repeating earlier
    arguments is not new information.
 4. **Security-sensitive issues** may be discussed privately until a fix is
-   available; the outcome is then documented publicly. A private reporting
-   channel has not been set up yet.
+   available; the outcome is then documented publicly. They are reported
+   privately through GitHub private vulnerability reporting, as described in
+   the [security policy](https://github.com/openflange/.github/blob/main/SECURITY.md).
 
 There is no voting body and no fixed comment period in v0.x. As a guide, an
 RFC that affects a feature labelled `experimental` should stay open for at

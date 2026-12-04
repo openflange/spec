@@ -106,7 +106,10 @@ external hosts.
 
 Do not include secrets, tokens or personal data in examples or fixtures.
 Use obviously synthetic data and reserved domains such as `example.com`.
-A private channel for reporting security issues has not been set up yet.
+Report security issues privately through GitHub private vulnerability
+reporting (<https://github.com/openflange/spec/security/advisories/new>),
+as described in the
+[security policy](https://github.com/openflange/.github/blob/main/SECURITY.md).
 
 ## Licensing of contributions (draft)
 
