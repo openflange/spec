@@ -75,9 +75,9 @@ A system MAY declare `transforms`: declarative descriptions of how input ports m
 
 Output ports (`guarantees`), input ports (`expectations`), and flow edges MAY declare `contractTerms` across eleven orthogonal dimensions. Every dimension and the enclosing `contractTerms` object MAY carry an optional `id` so SpecsCore artifacts and source directives can address specific clauses via `#guarantee:<id>` and `#expectation:<id>`.
 
-**Edge-level `contractTerms` precedence rule (non-overriding):** Edge-level `contractTerms` (`flows[].guarantees`, `flows[].expectations`) are **strictly additive**:
-- Edge `guarantees` MUST NOT override or contradict producer port `guarantees` (any conflict is `incompatible`, never silently overwritten);
-- Edge `expectations` MUST NOT weaken or relax consumer port `expectations` (only add stricter or previously unstated edge obligations).
+**Edge-level `contractTerms` precedence rule (non-overriding):** Edge-level `contractTerms` (`flows[].guarantees`, `flows[].expectations`, `flows[].contractTerms`) are **strictly additive**:
+- Edge `guarantees` MUST NOT override or contradict producer port `guarantees` (any conflict is `incompatible`, never silently overwritten), and MUST NOT supply guarantees omitted by the producer port (any guarantee omitted by the producer stays undeclared and MUST flag review rather than silently passing);
+- Edge `expectations` and edge `contractTerms` apply only to consumer obligations and MUST NOT weaken, relax, or contradict consumer port `expectations` (any conflict or weakening is `incompatible`; they may only add stricter or previously unstated edge obligations).
 
 *(Recommended core vs extensions: implementers targeting minimal conformance should prioritize the core six dimensions — `cardinality`, `completeness`, `units`, `precision`, `meanings`, `businessInvariants` — plus the four epistemic modes; the remaining dimensions act as registered structured extensions as adoption matures.)*
 

@@ -142,9 +142,9 @@ OpenFlange is founder-led with public RFCs and pull requests. See
 
 The material is licensed by kind; see [LICENSING.md](LICENSING.md).
 
-- Specifications and documentation: CC BY 4.0
+- Explanatory documentation (`*.md`, `conformance/README.md`): CC BY 4.0
   ([LICENSE-CC-BY](LICENSE-CC-BY)).
-- Schemas, tools, conformance fixtures, examples and code snippets:
+- Specifications, RFCs, schemas, tools, conformance fixtures, examples and code snippets:
   Apache-2.0 ([LICENSE-APACHE](LICENSE-APACHE)).
 
 Authors of pipes choose their own licences.
