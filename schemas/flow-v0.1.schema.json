@@ -1504,30 +1504,6 @@
           "type": "string"
         }
       },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "enum": [
-                  "passed",
-                  "failed"
-                ]
-              }
-            },
-            "required": [
-              "status"
-            ]
-          },
-          "then": {
-            "required": [
-              "target",
-              "commit",
-              "runAt"
-            ]
-          }
-        }
-      ],
       "patternProperties": {
         "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
       },
