@@ -44,11 +44,17 @@ under CC0-1.0. That applies to the
 [registry repository](https://github.com/openflange/registry), not to this
 one. Authors of pipes choose their own licences for their pipes.
 
-## 4. Names and marks
+## 4. Names, marks, and patent non-assert
 
 Neither licence above grants any right to use the OpenFlange name or any
 logo as a trademark. See [BRAND.md](BRAND.md), which is a DRAFT policy for
 review. No trademark clearance has been performed or is asserted.
+
+**Patent non-assert pledge (technical specifications):** Sneat Co. pledges
+not to assert any patents it owns or controls against any independent,
+compliant implementation of the OpenFlange specifications published in
+this repository (including RFC 0005 and schema validation tooling), solely
+to the extent required to implement those specifications.
 
 ## 5. The project/ directory
 

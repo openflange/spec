@@ -26,10 +26,10 @@ Three recurring failure modes motivate this RFC:
 OpenFlange explicitly **MUST NOT** build a universal ontology, domain vocabulary, or requirements specification language inside OpenFlange itself:
 
 - **Information flow topology and port contracts** belong to OpenFlange (`openflange.org/flow/v0.1`).
-- **Domain concepts, requirements, and verification evidence** remain external to OpenFlange and MAY be referenced via any supported profile — e.g. **MeaningGraph** (`meaning://...`), **SpecsCore** (`specscore:` / `https://specscore.org/...`), **Rehearse**, or standard external frameworks (**AsyncAPI**, **ODCS**, **OpenLineage**, **W3C PROV-DM**, **SysML v2**) alongside plain test runners.
+- **Domain concepts, requirements, and verification evidence** remain external to OpenFlange and MAY be referenced via any supported profile — accepting any valid absolute IRI with an optional `profile` identifier (e.g., **MeaningGraph** `meaning://...` [`profile: meaninggraph`], **SpecsCore** `specscore:` / `https://specscore.org/...` [`profile: specscore`], **schema.org**, **FIBO**, **QUDT**, **AsyncAPI**, **ODCS**, **OpenLineage**, **W3C PROV-DM**, **SysML v2**, or **Rehearse** alongside plain test runners).
 - **Payload structure** belongs to existing schema formats (JSON Schema, Arrow, ModelSpec/DataModel, OpenAPI, AsyncAPI, Protobuf, Avro, SQL DDL).
 
-Canonical `openflange://` URI identity for cross-specification links uses `openflange:///{id}` (same repo) or `openflange://{host}/{org}/{repo}/{id}?ref=<pin>` (cross-repo) with typed fragments `#system:<id>`, `#port:<id>`, `#flow:<id>`, `#guarantee:<id>`, and `#expectation:<id>`.
+Canonical `openflange://` URI identity for cross-specification links uses `openflange:///{id}` (same repo) or `openflange://{host}/{org}/{repo}/{id}?ref=<pin>` (cross-repo) with typed fragments `#system:<id>`, `#port:<system>.<inputs|outputs>.<port>` (or `#port:<port-id>` when unique flow-scoped port `id` is declared), `#flow:<id>`, `#guarantee:<id>`, and `#expectation:<id>`. Symbolic refs such as `ref: HEAD` MUST NOT be used as pinned baselines or external contract pins.
 
 ## Proposal
 
@@ -53,40 +53,47 @@ Each entry in `systems` has a unique system id (`^[a-z][a-z0-9_-]{0,63}$`) and a
 
 - When `kind` is `pipe` or `pipeline`, the system SHOULD reference the underlying manifest or pipeline via `pipe:` or `pipeline:`.
 - Systems declare `inputs` and `outputs` ports (`flowPort`). A port MAY declare:
-  - `id`: optional stable contract identifier (`#port:<id>`);
+  - `id`: optional stable contract identifier (`#port:<id>`, MUST be unique across the flow document whenever supplied; when omitted, canonical external addressing MUST use `#port:<system>.<inputs|outputs>.<port>`);
   - `kind`: `records`, `values`, `batches`, `windows`, `text`, `binary`, `events`, `snapshot`, `physical`, or `human`;
   - `schema`: structural schema reference (`json-schema`, `arrow`, `modelspec`, `openapi`, `asyncapi`, `protobuf`, `avro`, `sql-ddl`, `opaque`, or `x-*`), provided inline (`definition`), by relative file (`path`), or by external component URI (`ref`);
-  - `meanings`: list of MeaningGraph semantic references (`meaning:///{concept}` or `meaning://{host}/{org}/{repo}/{concept}`, optionally qualified by `field`, `role`, and `notes`);
+  - `meanings`: list of external semantic references accepting any valid absolute IRI plus an optional `profile` (with `meaning://` registered under `profile: meaninggraph`, optionally qualified by `field`, `role`, and `notes`);
   - `guarantees` (on outputs) and `expectations` (on inputs): structured `contractTerms`.
 
-#### Semantic references (`meaning://...`)
+#### Semantic references (any absolute IRI + optional `profile`)
 
-Port `meanings` separate **what the bytes look like** from **what the data means**:
+Port `meanings` separate **what the bytes look like** from **what the data means** without forcing adopters onto one ontology or registry:
 
-- **Different-schema / same-meaning:** Two systems use different structural schemas (e.g., producer emits `{amountCents: integer}` in JSON Schema while consumer reads `{monetaryAmount: {minorUnits: integer, currency: string}}` in ModelSpec/OpenAPI), yet both attach the same `meaning://` concept URI (e.g., `meaning://github.com/acme/banking-semantics/transaction-amount`). Compatibility tools MUST NOT reject a structural difference solely because field names differ when an explicit mapping or transform preserves the shared `meaning://` concept.
-- **Same-schema / different-meaning:** Two ports share an identical structural schema (e.g., `{txId: string, accountId: string, amountCents: integer, currency: string}`), yet one carries `meaning://github.com/acme/banking-semantics/posted-transaction` and another carries `meaning://github.com/acme/banking-semantics/authorization-hold`. Connecting them passes structural checks yet MUST be flagged as a **semantic mismatch** (`dimension: semantic`).
+- **Profile neutrality:** Any valid absolute IRI (e.g., `meaning://...` [`profile: meaninggraph`], `https://spec.edmcouncil.org/fibo/...` [`profile: fibo`], `http://qudt.org/vocab/...` [`profile: qudt`], `https://schema.org/...` [`profile: schema.org`], or an organization's internal glossary IRI) MUST validate against `flow-v0.1.schema.json`.
+- **Different-schema / same-meaning:** Two systems use different structural schemas (e.g., producer emits `{amountCents: integer}` in JSON Schema while consumer reads `{monetaryAmount: {minorUnits: integer, currency: string}}` in ModelSpec/OpenAPI), yet both attach the same semantic IRI (e.g., `meaning://github.com/acme/banking-semantics/transaction-amount`). Compatibility tools MUST NOT reject a structural difference solely because field names differ when an explicit mapping or transform preserves the shared semantic IRI.
+- **Same-schema / different-meaning:** Two ports share an identical structural schema (e.g., `{txId: string, accountId: string, amountCents: integer, currency: string}`), yet one carries `posted-transaction` and another carries `authorization-hold`. Connecting them passes structural checks yet MUST be flagged as a **semantic mismatch** (`dimension: semantic`).
 
 #### Transformations (`transforms`)
 
-A system MAY declare `transforms`: declarative descriptions of how input ports map to output ports without embedding executable code. Each transform names `id`, `operation` (`map`, `filter`, `enrich`, `aggregate`, `split`, `merge`, `normalize`, `route`, `emit`, `store`, `side-effect`, `human-action`, `other`), `inputs`, `outputs`, human-readable `summary` / `predicate`, optional `rules` referencing `specscore:` invariants, `meanings`, and `contractEffects` (`contractTerms` describing how the transform alters upstream guarantees, e.g., setting `completeness.includeZeroValues: false` on a zero-amount filter).
+A system MAY declare `transforms`: declarative descriptions of how input ports map to output ports without embedding executable code. Each transform names `id`, `operation` (`map`, `filter`, `enrich`, `aggregate`, `split`, `merge`, `normalize`, `route`, `emit`, `store`, `side-effect`, `human-action`, `other`), `inputs`, `outputs`, human-readable `summary` / `predicate`, optional `rules` referencing `businessInvariants` (any absolute IRI + optional `profile`), `meanings`, and `contractEffects` (`contractTerms` describing how the transform alters upstream guarantees, e.g., setting `completeness.includeZeroValues: false` on a zero-amount filter).
 
 ### 3. Producer guarantees vs consumer expectations
 
 Output ports (`guarantees`), input ports (`expectations`), and flow edges MAY declare `contractTerms` across eleven orthogonal dimensions. Every dimension and the enclosing `contractTerms` object MAY carry an optional `id` so SpecsCore artifacts and source directives can address specific clauses via `#guarantee:<id>` and `#expectation:<id>`.
 
-| Dimension | Covers | Examples |
+**Edge-level `contractTerms` precedence rule (non-overriding):** Edge-level `contractTerms` (`flows[].guarantees`, `flows[].expectations`) are **strictly additive**:
+- Edge `guarantees` MUST NOT override or contradict producer port `guarantees` (any conflict is `incompatible`, never silently overwritten);
+- Edge `expectations` MUST NOT weaken or relax consumer port `expectations` (only add stricter or previously unstated edge obligations).
+
+*(Recommended core vs extensions: implementers targeting minimal conformance should prioritize the core six dimensions — `cardinality`, `completeness`, `units`, `precision`, `meanings`, `businessInvariants` — plus the four epistemic modes; the remaining dimensions act as registered structured extensions as adoption matures.)*
+
+| Dimension | Covers | Closest Standards / Standard Units |
 |---|---|---|
-| `cardinality` | Multiplicity relation (`exactly-one`, `zero-or-one`, `zero-or-more`, `one-or-more`, `one-to-one`, `zero-or-one-per-input`, `many-to-one`, `any`), `minItems`, `maxItems`, `perInputKey` | `relation: one-to-one`, `minItems: 0` |
-| `completeness` | Zero-value / null record inclusion (`includeZeroValues`: `true \| false \| required \| excluded \| optional`), `includeNullFields`, `emptyStreamAllowed`, `completeSnapshot`, `requiredFields`, `nullableFields`, `missingRecordPolicy` | `includeZeroValues: true` (zero-amount transactions emitted) vs `false` (filtered) |
-| `uniqueness` | `unique`, `keyFields`, `scope` (`global`, `stream`, `window`, `partition`, `batch`), `deduplicated`, `idempotencyKey` | `unique: true`, `keyFields: [txId]`, `scope: stream` |
-| `ordering` | `ordered`, `scope` (`global`, `partition`, `per-producer`, `window`, `unordered`), `orderBy`, `partitionKey`, `monotonic` | `ordered: true`, `scope: partition`, `partitionKey: [accountId]` |
-| `timing` | `deliveryModel` (`streaming`, `micro-batch`, `scheduled-batch`, `request-response`, `event-driven`, `manual`, `batch`), `maxLatencyMs`, `slaLatencyMs`, `schedule`, `timeoutMs` | `deliveryModel: streaming`, `slaLatencyMs: 500` |
-| `freshness` | `maxAgeMs`, `maxAge`, `timeBasis` (`event-time`, `processing-time`, `ingestion-time`, `wall-clock`), `watermarkLagMs` | `maxAgeMs: 5000`, `timeBasis: event-time` |
-| `units` | Per-field or port unit declarations (`unit`, `system`, `currencyField`, `scaleFactor`) | `amountCents: {unit: minor-currency-unit, currencyField: currency}` |
-| `precision` | `numericRepresentation` (`exact-decimal`, `integer-minor-units`, `ieee754-float`, `arbitrary-precision`, `unspecified`), `decimalPlaces`, `roundingMode` | `numericRepresentation: integer-minor-units`, `decimalPlaces: 0` |
-| `errorSemantics` | `mode` (`dead-letter-port`, `fail-fast`, `skip-and-log`, `retry-then-dlq`, `compensating-event`, `best-effort`, `manual-escalation`), `errorPort`, `retryable`, `idempotent`, `maxRetries` | `mode: dead-letter-port`, `errorPort: rejected` |
-| `operationalConstraints` | `maxThroughputRps`, `maxPayloadBytes`, `rateLimit`, `availabilitySlo`, `retention`, `classification` (`public`, `internal`, `confidential`, `pii`, `regulated`) | `availabilitySlo: "99.95%"`, `classification: regulated` |
-| `businessInvariants` | External requirement/invariant references (`specscore:` or `https://specscore.org/...` URIs, optional `id`, `description`, `severity`) | `specscore://github.com/acme/banking-specs/spec/features/ledger-feed#req:emit-zero-amount-checks` |
+| `cardinality` | Multiplicity relation (`exactly-one`, `zero-or-one`, `zero-or-more`, `one-or-more`, `one-to-one`, `zero-or-one-per-input`, `many-to-one`, `any`), `minItems`, `maxItems`, `perInputKey` | JSON Schema `minItems`/`maxItems`; ODCS quality rules |
+| `completeness` | Zero-value / null record inclusion (`includeZeroValues`: `true \| false \| required \| excluded \| optional`), `includeNullFields`, `emptyStreamAllowed`, `completeSnapshot`, `requiredFields`, `nullableFields`, `missingRecordPolicy` | ODCS completeness & `required`; Pact consumer matching rules |
+| `uniqueness` | `unique`, `keyFields`, `scope` (`global`, `stream`, `window`, `partition`, `batch`), `deduplicated`, `idempotencyKey` | ODCS uniqueness / primary key |
+| `ordering` | `ordered`, `scope` (`global`, `partition`, `per-producer`, `window`, `unordered`), `orderBy`, `partitionKey`, `monotonic` | AsyncAPI channel ordering semantics (stream/partition) |
+| `timing` | `deliveryModel` (`streaming`, `micro-batch`, `scheduled-batch`, `request-response`, `event-driven`, `manual`, `batch`), `maxLatencyMs`, `slaLatencyMs`, `schedule`, `timeoutMs` | AsyncAPI bindings; ODCS SLA latency |
+| `freshness` | `maxAgeMs`, `maxAge`, `timeBasis` (`event-time`, `processing-time`, `ingestion-time`, `wall-clock`), `watermarkLagMs` | ODCS SLA freshness; OpenLineage run/dataset timing |
+| `units` | Per-field or port unit declarations (`unit`, `system`, `currencyField`, `scaleFactor`; prefer UCUM/QUDT unit IRIs & ISO 4217 currency codes) | **QUDT** / **UCUM** unit IRIs; **ISO 4217** currency codes |
+| `precision` | `numericRepresentation` (`exact-decimal`, `integer-minor-units`, `ieee754-float`, `arbitrary-precision`, `unspecified`), `decimalPlaces`, `roundingMode` | SQL DDL `NUMERIC(p,s)`; IEEE 754; QUDT/ODCS types |
+| `errorSemantics` | `mode` (`dead-letter-port`, `fail-fast`, `skip-and-log`, `retry-then-dlq`, `compensating-event`, `best-effort`, `manual-escalation`), `errorPort`, `retryable`, `idempotent`, `maxRetries` | AsyncAPI dead-letter / reply channels; Pact error contracts |
+| `operationalConstraints` | `maxThroughputRps`, `maxPayloadBytes`, `rateLimit`, `availabilitySlo`, `retention`, `classification` (`public`, `internal`, `confidential`, `pii`, `regulated`) | ODCS SLA / security classification; OpenAPI rate headers |
+| `businessInvariants` | External requirement/invariant references (any valid absolute IRI + optional `profile`, with `specscore:` / `https://specscore.org/...` registered as `specscore` profile; optional `id`, `description`, `severity`) | SpecsCore (`specscore:`); SysML v2 requirements; ODCS business rules |
 
 ### 4. Four epistemic flow modes and comparison rules
 
@@ -107,7 +114,7 @@ Every `openflange.org/flow/v0.1` document MUST declare `mode`:
 3. **Cross-mode comparison:**
    - `declared` vs `discovered`: reports undocumented flows, unreferenced ports, and unverified implicit assumptions (`assumptions`).
    - `declared` vs `observed`: reports runtime `drift` (for example, zero-amount records stopped appearing in production even though `declared` says `includeZeroValues: true`, or observed p99 latency exceeds `slaLatencyMs`).
-   - `proposed` vs `declared` (and `observed`): computes `changePropagation`, reporting impact coverage across known downstream flows, ports, consumer expectations, requirement references, and verification scenarios while explicitly surfacing unresolved or unmodeled boundaries (`uncertain`).
+   - `proposed` vs `declared` (and `observed`): computes `changePropagation`, reporting impact coverage across known downstream flows, ports, consumer expectations, requirement references, and verification scenarios while explicitly surfacing unresolved or unmodeled boundaries (`uncertain`). Any proposed change that **weakens or removes a consumer expectation**, **drops a producer guarantee**, or **drops a `businessInvariants`, `specRef`, or `meaning` reference** MUST yield `requiresHumanApproval` (never silently clean) — applying equally to human-authored and AI-proposed diffs.
 
 ### 5. Visualization projection contract
 
@@ -229,8 +236,9 @@ OpenFlange `flow/v0.1` deliberately reuses established formats for what they do 
 | **OpenLineage** | Direct interop source for both design-time (`JobEvent` / `DatasetEvent`) and runtime (`RunEvent`) lineage edges and facets into `declared` / `observed` flow evidence. | Focuses on event emission rather than pre-change assume-guarantee (`expectations` vs `guarantees`) compatibility diagnostics and multi-mode semantic diffs. |
 | **W3C PROV** | Informs the format-independent Entity/Activity/Agent `provenance` model (`source`, `tool`, `method`, `commit`, `capturedAt`) used in `discovered` and `observed` modes. | Abstract provenance ontology (`Entity`/`Activity`/`Agent`); lacks concrete operational port contracts, schema bindings, and compatibility rules. |
 | **BPMN** | Descriptive flows can represent human/business activities (`kind: human`, `kind: process`) as information-producing/consuming nodes without adopting BPMN XML. | Control-flow orchestration notation (gateways, loops, swimlanes); weak on typed data contracts, semantic references, and guarantee/expectation verification (and OpenFlange reserves `workflow` for separate future control-flow work). |
-| **ODCS (Open Data Contract Standard)** | Strong alignment on dataset SLA/quality/unit/operational metadata; OpenFlange `guarantees` can reference or ingest ODCS dataset contracts on `database` / `file` systems. | Single-dataset producer contract; does not model end-to-end multi-hop topologies, consumer-side expectations, MeaningGraph concept unification across heterogeneous schemas, or 4-mode epistemic comparison. |
-| **Contract-Based Systems Engineering (CBSE / Assume-Guarantee)** | Supplies the foundational assume-guarantee (`A/G`) theory behind `expectations` (assumptions on inputs) paired with `guarantees` (promises on outputs) and compositional impact propagation. | Typically formalized in domain-specific academic tools/logics (e.g., temporal logic over cyber-physical models) rather than lightweight Git-native YAML paired with JSON Schema, MeaningGraph, SpecsCore, and Rehearse. |
+| **ODCS (Open Data Contract Standard)** | Strong alignment on dataset SLA/quality/unit/operational metadata; OpenFlange `guarantees` can reference or ingest ODCS dataset contracts on `database` / `file` systems. | Single-dataset producer contract; does not model end-to-end multi-hop topologies, consumer-side expectations, semantic IRI unification across heterogeneous schemas, or 4-mode epistemic comparison. |
+| **Pact (Consumer-Driven Contracts & `can-i-deploy`)** | Direct intellectual peer for matching consumer expectations against producer capabilities prior to deployment. | Focuses on HTTP/message request-response consumer interaction verification between paired APIs rather than multi-hop dataflows (`transforms.contractEffects`), non-HTTP systems (hardware/human processes), or domain meaning preservation across schema transforms. |
+| **Contract-Based Systems Engineering (CBSE / Assume-Guarantee)** | Supplies the foundational assume-guarantee (`A/G`) theory behind `expectations` (assumptions on inputs) paired with `guarantees` (promises on outputs) and compositional impact propagation. | Typically formalized in domain-specific academic tools/logics (e.g., temporal logic over cyber-physical models) rather than lightweight Git-native YAML paired with JSON Schema, external semantic profiles, and Rehearse. |
 
 ## Compatibility
 

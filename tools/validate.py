@@ -498,6 +498,24 @@ def flow_semantic_errors(doc: dict) -> list[str]:
     """Check semantic graph integrity for openflange.org/flow/v0.1 documents."""
     errs: list[str] = []
     systems = doc.get("systems") or {}
+    baseline = doc.get("baseline")
+    if isinstance(baseline, dict) and str(baseline.get("ref", "")).strip() == "HEAD":
+        errs.append("baseline.ref: symbolic ref 'HEAD' is forbidden; pin an immutable commit SHA or tag")
+    seen_port_ids: set[str] = set()
+    for sys_id, sys_obj in systems.items():
+        if not isinstance(sys_obj, dict):
+            continue
+        for direction in ("inputs", "outputs"):
+            ports = sys_obj.get(direction) or {}
+            if not isinstance(ports, dict):
+                continue
+            for port_name, port_obj in ports.items():
+                if isinstance(port_obj, dict):
+                    pid = port_obj.get("id")
+                    if pid:
+                        if pid in seen_port_ids:
+                            errs.append(f"systems.{sys_id}.{direction}.{port_name}: duplicate port id {pid!r}")
+                        seen_port_ids.add(pid)
     seen_edges: set[str] = set()
     for idx, edge in enumerate(doc.get("flows") or []):
         eid = edge.get("id")
