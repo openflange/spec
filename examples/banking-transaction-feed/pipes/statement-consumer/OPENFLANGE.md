@@ -46,4 +46,4 @@ implementation:
 
 Implements the [OpenFlange](https://openflange.org/) specification.
 
-Consumes normalized ledger entries and emits statement line items. Zero-amount entries are optional.
+Consumes normalized ledger entries and emits statement line items. Zero-amount entries are optional. *(Descriptive manifest-only example: `statement.star` script is intentionally omitted from the specification repository.)*

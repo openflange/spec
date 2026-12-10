@@ -91,6 +91,45 @@
     "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
   },
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "discovered",
+              "observed"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "provenance"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "proposed"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "baseline"
+        ]
+      }
+    }
+  ],
   "$defs": {
     "flowId": {
       "type": "string",
@@ -1186,6 +1225,30 @@
           "type": "string"
         }
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "target",
+              "commit",
+              "runAt"
+            ]
+          }
+        }
+      ],
       "patternProperties": {
         "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
       },
@@ -1426,6 +1489,30 @@
           "type": "string"
         }
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "target",
+              "commit",
+              "runAt"
+            ]
+          }
+        }
+      ],
       "patternProperties": {
         "^x-[A-Za-z0-9][A-Za-z0-9._-]*$": true
       },

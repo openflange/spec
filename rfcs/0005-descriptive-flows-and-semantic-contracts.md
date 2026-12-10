@@ -26,9 +26,10 @@ Three recurring failure modes motivate this RFC:
 OpenFlange explicitly **MUST NOT** build a universal ontology, domain vocabulary, or requirements specification language inside OpenFlange itself:
 
 - **Information flow topology and port contracts** belong to OpenFlange (`openflange.org/flow/v0.1`).
-- **Domain concepts and semantic identity** belong to **MeaningGraph** (`meaning://...` URIs), external to OpenFlange.
-- **Business invariants, behavioral requirements, and acceptance criteria** belong to **SpecsCore** (`specscore:` / `https://specscore.org/...` URIs) and executable proof in **Rehearse**, external to OpenFlange.
+- **Domain concepts, requirements, and verification evidence** remain external to OpenFlange and MAY be referenced via any supported profile — e.g. **MeaningGraph** (`meaning://...`), **SpecsCore** (`specscore:` / `https://specscore.org/...`), **Rehearse**, or standard external frameworks (**AsyncAPI**, **ODCS**, **OpenLineage**, **W3C PROV-DM**, **SysML v2**) alongside plain test runners.
 - **Payload structure** belongs to existing schema formats (JSON Schema, Arrow, ModelSpec/DataModel, OpenAPI, AsyncAPI, Protobuf, Avro, SQL DDL).
+
+Canonical `openflange://` URI identity for cross-specification links uses `openflange:///{id}` (same repo) or `openflange://{host}/{org}/{repo}/{id}?ref=<pin>` (cross-repo) with typed fragments `#system:<id>`, `#port:<id>`, `#flow:<id>`, `#guarantee:<id>`, and `#expectation:<id>`.
 
 ## Proposal
 
@@ -106,7 +107,7 @@ Every `openflange.org/flow/v0.1` document MUST declare `mode`:
 3. **Cross-mode comparison:**
    - `declared` vs `discovered`: reports undocumented flows, unreferenced ports, and unverified implicit assumptions (`assumptions`).
    - `declared` vs `observed`: reports runtime `drift` (for example, zero-amount records stopped appearing in production even though `declared` says `includeZeroValues: true`, or observed p99 latency exceeds `slaLatencyMs`).
-   - `proposed` vs `declared` (and `observed`): computes `changePropagation`, identifying every downstream flow, port, consumer expectation, SpecsCore REQ/AC, and Rehearse scenario invalidated by the proposed change before merge.
+   - `proposed` vs `declared` (and `observed`): computes `changePropagation`, reporting impact coverage across known downstream flows, ports, consumer expectations, requirement references, and verification scenarios while explicitly surfacing unresolved or unmodeled boundaries (`uncertain`).
 
 ### 5. Visualization projection contract
 
@@ -225,8 +226,8 @@ OpenFlange `flow/v0.1` deliberately reuses established formats for what they do 
 | **JSON Schema** | Reused directly (`json-schema` 2020-12) for item-level payload structure on ports. | Structural only; cannot distinguish same-schema / different-meaning payloads or express stream ordering, freshness SLAs, zero-value completeness policies, or cross-hop invariants. |
 | **RDF / OWL** | None directly in `flow/v0.1` (semantic identity is delegated to MeaningGraph `meaning://` URIs, which remain external to OpenFlange). | Open-world reasoning semantics conflict with closed-world CI contract checks; steep operational complexity compared to Git-backed YAML + JSON Schema. |
 | **SHACL** | Conceptually analogous to constraint validation on data shapes. | Designed for validating RDF graphs, not heterogeneous operational data streams, producer/consumer compatibility matrices, or runtime latency/freshness drift. |
-| **OpenLineage** | Direct interop source for `mode: observed` flows: OpenLineage `RunEvent` job/dataset edges and facets can populate observed topology and schema drift evidence. | Captures post-hoc runtime lineage ("what ran"), not pre-change `declared` vs `proposed` contracts, consumer expectations, or breaking-change propagation before deployment. |
-| **W3C PROV** | Informs the `provenance` model (`source`, `tool`, `method`, `commit`, `capturedAt`) used in `discovered` and `observed` modes. | Abstract provenance ontology (`Entity`/`Activity`/`Agent`); lacks concrete operational port contracts, schema bindings, and compatibility rules. |
+| **OpenLineage** | Direct interop source for both design-time (`JobEvent` / `DatasetEvent`) and runtime (`RunEvent`) lineage edges and facets into `declared` / `observed` flow evidence. | Focuses on event emission rather than pre-change assume-guarantee (`expectations` vs `guarantees`) compatibility diagnostics and multi-mode semantic diffs. |
+| **W3C PROV** | Informs the format-independent Entity/Activity/Agent `provenance` model (`source`, `tool`, `method`, `commit`, `capturedAt`) used in `discovered` and `observed` modes. | Abstract provenance ontology (`Entity`/`Activity`/`Agent`); lacks concrete operational port contracts, schema bindings, and compatibility rules. |
 | **BPMN** | Descriptive flows can represent human/business activities (`kind: human`, `kind: process`) as information-producing/consuming nodes without adopting BPMN XML. | Control-flow orchestration notation (gateways, loops, swimlanes); weak on typed data contracts, semantic references, and guarantee/expectation verification (and OpenFlange reserves `workflow` for separate future control-flow work). |
 | **ODCS (Open Data Contract Standard)** | Strong alignment on dataset SLA/quality/unit/operational metadata; OpenFlange `guarantees` can reference or ingest ODCS dataset contracts on `database` / `file` systems. | Single-dataset producer contract; does not model end-to-end multi-hop topologies, consumer-side expectations, MeaningGraph concept unification across heterogeneous schemas, or 4-mode epistemic comparison. |
 | **Contract-Based Systems Engineering (CBSE / Assume-Guarantee)** | Supplies the foundational assume-guarantee (`A/G`) theory behind `expectations` (assumptions on inputs) paired with `guarantees` (promises on outputs) and compositional impact propagation. | Typically formalized in domain-specific academic tools/logics (e.g., temporal logic over cyber-physical models) rather than lightweight Git-native YAML paired with JSON Schema, MeaningGraph, SpecsCore, and Rehearse. |

@@ -480,6 +480,49 @@ def fenced_blocks(text: str):
         yield start + 1, info, "\n".join(buf) + "\n"
 
 
+def _check_cardinality_bounds(obj, path: str, errs: list[str]) -> None:
+    if isinstance(obj, dict):
+        for min_k, max_k in (("min", "max"), ("minItems", "maxItems")):
+            lo, hi = obj.get(min_k), obj.get(max_k)
+            if isinstance(lo, int) and not isinstance(lo, bool) and isinstance(hi, int) and not isinstance(hi, bool):
+                if lo > hi:
+                    errs.append(f"{path}: {min_k} ({lo}) must not exceed {max_k} ({hi})")
+        for k, v in obj.items():
+            _check_cardinality_bounds(v, f"{path}.{k}" if path else str(k), errs)
+    elif isinstance(obj, list):
+        for idx, item in enumerate(obj):
+            _check_cardinality_bounds(item, f"{path}[{idx}]", errs)
+
+
+def flow_semantic_errors(doc: dict) -> list[str]:
+    """Check semantic graph integrity for openflange.org/flow/v0.1 documents."""
+    errs: list[str] = []
+    systems = doc.get("systems") or {}
+    seen_edges: set[str] = set()
+    for idx, edge in enumerate(doc.get("flows") or []):
+        eid = edge.get("id")
+        if eid:
+            if eid in seen_edges:
+                errs.append(f"flows[{idx}]: duplicate flow edge id {eid!r}")
+            seen_edges.add(eid)
+        src = edge.get("from", "")
+        if ".outputs." in src:
+            sys_id, port_id = src.split(".outputs.", 1)
+            if sys_id not in systems:
+                errs.append(f"flows[{idx}].from: unknown producer system {sys_id!r}")
+            elif port_id not in ((systems[sys_id].get("outputs") or {})):
+                errs.append(f"flows[{idx}].from: system {sys_id!r} has no output port {port_id!r}")
+        dst = edge.get("to", "")
+        if ".inputs." in dst:
+            sys_id, port_id = dst.split(".inputs.", 1)
+            if sys_id not in systems:
+                errs.append(f"flows[{idx}].to: unknown consumer system {sys_id!r}")
+            elif port_id not in ((systems[sys_id].get("inputs") or {})):
+                errs.append(f"flows[{idx}].to: system {sys_id!r} has no input port {port_id!r}")
+    _check_cardinality_bounds(doc, "", errs)
+    return errs
+
+
 def check_example(schemas: Schemas, rep: Report, where: str, lang: str, kind: str, flags: set[str], content: str):
     invalid = "invalid" in flags
     problems: list[str] = []
@@ -501,6 +544,8 @@ def check_example(schemas: Schemas, rep: Report, where: str, lang: str, kind: st
             problems = schemas.errors(kind, data)
             if kind == "pipe" and not problems:
                 problems = sorted(manifest_semantic_errors(data, f"[OpenFlange]({ATTRIBUTION_TARGET})"))
+            elif kind == "flow" and not problems:
+                problems = sorted(flow_semantic_errors(data))
     except DocError as e:
         problems = [str(e)]
     except json.JSONDecodeError as e:

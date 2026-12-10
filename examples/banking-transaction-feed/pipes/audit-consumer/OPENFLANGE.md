@@ -43,4 +43,4 @@ implementation:
 
 Implements the [OpenFlange](https://openflange.org/) specification.
 
-Consumes posted transactions and emits audit alerts whenever zero-amount verification checks exceed configured thresholds.
+Consumes posted transactions and emits audit alerts whenever zero-amount verification checks exceed configured thresholds. *(Descriptive manifest-only example: `audit.star` script is intentionally omitted from the specification repository.)*
