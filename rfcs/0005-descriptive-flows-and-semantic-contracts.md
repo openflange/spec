@@ -73,7 +73,7 @@ A system MAY declare `transforms`: declarative descriptions of how input ports m
 
 ### 3. Producer guarantees vs consumer expectations
 
-Output ports (`guarantees`), input ports (`expectations`), and flow edges MAY declare `contractTerms` across eleven orthogonal dimensions. Every dimension and the enclosing `contractTerms` object MAY carry an optional `id` so SpecsCore artifacts and source directives can address specific clauses via `#guarantee:<id>` and `#expectation:<id>`.
+Output ports (`guarantees`), input ports (`expectations`), and flow edges (via `guarantees` and `expectations`) MAY declare contract terms (`$defs/contractTerms`) across eleven orthogonal dimensions. Every dimension and the enclosing `contractTerms` object MAY carry an optional `id` so SpecsCore artifacts and source directives can address specific clauses via `#guarantee:<id>` and `#expectation:<id>`.
 
 **Edge-level `contractTerms` precedence rule (non-overriding):** Edge-level `contractTerms` (`flows[].guarantees`, `flows[].expectations`) are **strictly additive**:
 - Edge `guarantees` MUST NOT override or contradict producer port `guarantees` (any conflict is `incompatible`, never silently overwritten), and MUST NOT supply guarantees omitted by the producer port (any guarantee omitted by the producer stays undeclared and MUST flag review rather than silently passing);
