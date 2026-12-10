@@ -1,0 +1,252 @@
+spec: openflange.org/flow/v0.1
+id: banking-transaction-feed-filter-zero
+version: 0.2.0
+title: Banking Transaction Feed (Proposed Zero-Amount Filter)
+description: Proposed change inserting a zero-amount filter upstream of audit and statement consumers, showing breaking contract propagation.
+maturity: proposed
+mode: proposed
+baseline:
+  id: banking-transaction-feed
+  path: ./current.flow.yaml
+  mode: declared
+provenance:
+  source: pull-request
+  method: flow-diff
+  tool: openflange-flow-check
+  repository: github.com/acme/banking-platform
+  commit: "0000000000000000000000000000000000000009"
+  capturedAt: "2026-12-10T09:30:00Z"
+meanings:
+  pins:
+    - repo: github.com/acme/banking-semantics
+      ref: "0000000000000000000000000000000000000001"
+specs:
+  pins:
+    - repo: github.com/acme/banking-specs
+      ref: "0000000000000000000000000000000000000002"
+systems:
+  core-banking-ledger:
+    title: Core Banking Ledger
+    kind: pipe
+    pipe: ./pipes/transaction-producer/OPENFLANGE.md
+    outputs:
+      transactions:
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        guarantees:
+          id: ledger-transactions-guarantees
+          completeness:
+            id: zero-included
+            includeZeroValues: true
+  zero-amount-filter:
+    title: Zero-Amount Transaction Filter
+    kind: service
+    mode: proposed
+    description: Proposed optimization dropping zero-amount records before downstream fan-out.
+    inputs:
+      transactions:
+        kind: records
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        expectations:
+          completeness:
+            includeZeroValues: optional
+    outputs:
+      filtered:
+        id: filtered-transactions
+        kind: records
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        guarantees:
+          id: filter-guarantees
+          completeness:
+            id: zero-excluded
+            includeZeroValues: false
+            notes: Records with amountCents == 0 are dropped.
+    transforms:
+      - id: drop-zero-amount
+        operation: filter
+        inputs: [transactions]
+        outputs: [filtered]
+        predicate: "amountCents != 0"
+        summary: Drops records where amountCents equals zero.
+        mode: proposed
+        contractEffects:
+          completeness:
+            id: zero-excluded
+            includeZeroValues: false
+  schema-normalizer:
+    title: Statement Schema Normalizer
+    kind: service
+    inputs:
+      transactions:
+        kind: records
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        expectations:
+          completeness:
+            includeZeroValues: optional
+    outputs:
+      ledgerEntries:
+        kind: records
+        schema:
+          format: modelspec
+          ref: modelspec://github.com/acme/banking-models/statement.LedgerEntry
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        guarantees:
+          completeness:
+            includeZeroValues: false
+  card-verification-auditor:
+    title: Card Verification Auditor
+    kind: pipe
+    pipe: ./pipes/audit-consumer/OPENFLANGE.md
+    specRef: specscore://github.com/acme/banking-specs/spec/features/card-verification-audit
+    inputs:
+      transactions:
+        id: auditor-transactions-in
+        kind: records
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        expectations:
+          id: auditor-expectations
+          completeness:
+            id: require-zero-values
+            includeZeroValues: true
+          businessInvariants:
+            - id: zero-probe-rule
+              ref: specscore://github.com/acme/banking-specs/spec/features/card-verification-audit#req:zero-amount-probe-detection
+    outputs:
+      alerts:
+        kind: records
+  statement-exporter:
+    title: Statement Exporter
+    kind: pipe
+    pipe: ./pipes/statement-consumer/OPENFLANGE.md
+    inputs:
+      ledgerEntries:
+        id: statement-entries-in
+        kind: records
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        expectations:
+          id: statement-expectations
+          completeness:
+            id: optional-zero-values
+            includeZeroValues: optional
+    assumptions:
+      - id: statement-skips-zero-rows
+        subject: statement-exporter.inputs.ledgerEntries
+        description: Static analysis infers statement-exporter renders zero-amount rows only when nonzero flag is false.
+        confidence: 0.86
+        status: unverified
+        evidence: statement.star:L42 (filter amount != 0)
+    outputs:
+      statementLines:
+        kind: records
+  compliance-analyst:
+    title: Fraud Compliance Review Desk
+    kind: human
+    inputs:
+      alerts:
+        kind: human
+flows:
+  - id: ledger-to-filter
+    from: core-banking-ledger.outputs.transactions
+    to: zero-amount-filter.inputs.transactions
+    mode: proposed
+    channel: kafka
+    compatibility:
+      status: compatible
+  - id: filter-to-auditor
+    from: zero-amount-filter.outputs.filtered
+    to: card-verification-auditor.inputs.transactions
+    mode: proposed
+    channel: kafka
+    compatibility:
+      status: incompatible
+      findings:
+        - id: zero-drop-breaks-auditor
+          severity: error
+          dimension: completeness
+          flowId: filter-to-auditor
+          producer: zero-amount-filter.outputs.filtered
+          consumer: card-verification-auditor.inputs.transactions
+          guaranteeRef: openflange:///banking-transaction-feed-filter-zero#guarantee:zero-excluded
+          expectationRef: openflange:///banking-transaction-feed-filter-zero#expectation:require-zero-values
+          specRef: specscore://github.com/acme/banking-specs/spec/features/card-verification-audit#req:zero-amount-probe-detection
+          message: Producer sets includeZeroValues=false while card-verification-auditor requires includeZeroValues=true.
+  - id: filter-to-normalizer
+    from: zero-amount-filter.outputs.filtered
+    to: schema-normalizer.inputs.transactions
+    mode: proposed
+    channel: kafka
+    compatibility:
+      status: compatible
+  - id: normalizer-to-statement
+    from: schema-normalizer.outputs.ledgerEntries
+    to: statement-exporter.inputs.ledgerEntries
+    channel: https
+    compatibility:
+      status: compatible
+  - id: auditor-to-compliance
+    from: card-verification-auditor.outputs.alerts
+    to: compliance-analyst.inputs.alerts
+    channel: manual-handoff
+compatibility:
+  status: incompatible
+  summary: Proposed zero-amount filter breaks card-verification-auditor completeness expectation; statement-exporter remains compatible.
+  findings:
+    - id: zero-drop-breaks-auditor
+      severity: error
+      dimension: completeness
+      flowId: filter-to-auditor
+      producer: zero-amount-filter.outputs.filtered
+      consumer: card-verification-auditor.inputs.transactions
+      guaranteeRef: openflange:///banking-transaction-feed-filter-zero#guarantee:zero-excluded
+      expectationRef: openflange:///banking-transaction-feed-filter-zero#expectation:require-zero-values
+      specRef: specscore://github.com/acme/banking-specs/spec/features/card-verification-audit#req:zero-amount-probe-detection
+      message: Producer sets includeZeroValues=false while card-verification-auditor requires includeZeroValues=true.
+changePropagation:
+  - id: prop-zero-filter
+    sourceChange: zero-amount-filter.transforms.drop-zero-amount
+    impact: breaking
+    affectedTargets:
+      - card-verification-auditor.inputs.transactions
+      - card-verification-auditor.outputs.alerts
+      - compliance-analyst.inputs.alerts
+    affectedSpecs:
+      - specscore://github.com/acme/banking-specs/spec/features/card-verification-audit#req:zero-amount-probe-detection
+      - specscore://github.com/acme/banking-specs/spec/features/card-verification-audit#ac:zero-probe-alerts-emitted
+    affectedVerification:
+      - zero-amount-audit-check
+    summary: Dropping zero-amount records prevents probe detection alerts from reaching the compliance analyst.
+verification:
+  - id: zero-amount-audit-check
+    kind: rehearse-scenario
+    target: spec/features/card-verification-audit/_tests/zero-amount-probe.md
+    specRef: specscore://github.com/acme/banking-specs/spec/features/card-verification-audit#ac:zero-probe-alerts-emitted
+    status: failed
+    commit: "0000000000000000000000000000000000000009"
+    runAt: "2026-12-10T09:32:00Z"
+    summary: Expected alert for $0 authorization probe was not emitted after zero-amount-filter was applied.
+projection:
+  systems:
+    core-banking-ledger: {x: 60, y: 160}
+    zero-amount-filter: {x: 280, y: 160}
+    card-verification-auditor: {x: 520, y: 80}
+    schema-normalizer: {x: 520, y: 260}
+    statement-exporter: {x: 780, y: 260}
+    compliance-analyst: {x: 780, y: 80}
+  layers:
+    - {id: topology, kind: topology, visible: true}
+    - {id: contracts, kind: contracts, visible: true}
+    - {id: discovered-assumptions, kind: discovered-assumptions, visible: true}
+    - {id: compatibility, kind: compatibility, visible: true}
+    - {id: change-propagation, kind: change-propagation, visible: true}
+    - {id: verification, kind: verification, visible: true}
+  routes:
+    ledger-to-filter: {highlight: proposed}
+    filter-to-auditor: {highlight: breaking}
+    auditor-to-compliance: {highlight: warning}
+    normalizer-to-statement: {highlight: normal}

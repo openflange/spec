@@ -1,0 +1,259 @@
+spec: openflange.org/flow/v0.1
+id: banking-transaction-feed
+version: 0.1.0
+title: Banking Transaction Feed (Declared Baseline)
+description: End-to-end banking transaction feed connecting core ledger outputs to audit and statement consumers.
+maturity: proposed
+mode: declared
+meanings:
+  pins:
+    - repo: github.com/acme/banking-semantics
+      ref: "0000000000000000000000000000000000000001"
+specs:
+  pins:
+    - repo: github.com/acme/banking-specs
+      ref: "0000000000000000000000000000000000000002"
+  features:
+    - specscore://github.com/acme/banking-specs/spec/features/ledger-feed
+    - specscore://github.com/acme/banking-specs/spec/features/card-verification-audit
+systems:
+  core-banking-ledger:
+    title: Core Banking Ledger
+    kind: pipe
+    pipe: ./pipes/transaction-producer/OPENFLANGE.md
+    specRef: specscore://github.com/acme/banking-specs/spec/features/ledger-feed
+    outputs:
+      transactions:
+        id: core-transactions
+        kind: records
+        schema:
+          format: json-schema
+          definition:
+            type: object
+            required: [txId, accountId, amountCents, currency, postedAt, entryKind]
+            properties:
+              txId: {type: string}
+              accountId: {type: string}
+              amountCents: {type: integer}
+              currency: {type: string}
+              postedAt: {type: string}
+              entryKind: {type: string}
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+          - ref: meaning://github.com/acme/banking-semantics/transaction-amount
+            field: amountCents
+        guarantees:
+          id: ledger-transactions-guarantees
+          cardinality:
+            relation: zero-or-more
+          completeness:
+            id: zero-included
+            includeZeroValues: true
+            includeNullFields: false
+            emptyStreamAllowed: true
+            requiredFields: [txId, accountId, amountCents, currency, postedAt]
+            notes: Zero-amount verification checks and balance entries are emitted verbatim.
+          uniqueness:
+            unique: true
+            keyFields: [txId]
+            scope: stream
+          ordering:
+            ordered: true
+            scope: partition
+            partitionKey: [accountId]
+            orderBy: [postedAt]
+          timing:
+            deliveryModel: streaming
+            slaLatencyMs: 500
+          freshness:
+            maxAgeMs: 2000
+            timeBasis: event-time
+          units:
+            fields:
+              amountCents: {unit: minor-currency-unit, currencyField: currency}
+          precision:
+            numericRepresentation: integer-minor-units
+            decimalPlaces: 0
+            roundingMode: exact
+          errorSemantics:
+            mode: dead-letter-port
+            errorPort: rejected
+            idempotent: true
+          operationalConstraints:
+            maxThroughputRps: 5000
+            availabilitySlo: "99.95%"
+            classification: regulated
+          businessInvariants:
+            - id: emit-zero-amount-checks
+              ref: specscore://github.com/acme/banking-specs/spec/features/ledger-feed#req:emit-zero-amount-checks
+              description: Zero-amount authorization/verification records remain observable downstream.
+      pendingHolds:
+        id: core-pending-holds
+        kind: records
+        required: false
+        schema:
+          format: json-schema
+          definition:
+            type: object
+            required: [txId, accountId, amountCents, currency, postedAt, entryKind]
+            properties:
+              txId: {type: string}
+              accountId: {type: string}
+              amountCents: {type: integer}
+              currency: {type: string}
+              postedAt: {type: string}
+              entryKind: {type: string}
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/authorization-hold
+            notes: Same structural schema as transactions, distinct domain meaning.
+  schema-normalizer:
+    title: Statement Schema Normalizer
+    kind: service
+    inputs:
+      transactions:
+        kind: records
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        expectations:
+          completeness:
+            includeZeroValues: optional
+          precision:
+            numericRepresentation: integer-minor-units
+    outputs:
+      ledgerEntries:
+        kind: records
+        schema:
+          format: modelspec
+          ref: modelspec://github.com/acme/banking-models/statement.LedgerEntry
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+          - ref: meaning://github.com/acme/banking-semantics/transaction-amount
+            field: monetaryAmount.minorUnits
+            notes: Different schema from core-banking-ledger.amountCents, same MeaningGraph concept.
+        guarantees:
+          completeness:
+            includeZeroValues: true
+          precision:
+            numericRepresentation: integer-minor-units
+            decimalPlaces: 0
+    transforms:
+      - id: normalize-entry-shape
+        operation: map
+        inputs: [transactions]
+        outputs: [ledgerEntries]
+        summary: Maps flat amountCents/currency into nested monetaryAmount while preserving zero values.
+  card-verification-auditor:
+    title: Card Verification Auditor
+    kind: pipe
+    pipe: ./pipes/audit-consumer/OPENFLANGE.md
+    specRef: specscore://github.com/acme/banking-specs/spec/features/card-verification-audit
+    inputs:
+      transactions:
+        id: auditor-transactions-in
+        kind: records
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        expectations:
+          id: auditor-expectations
+          completeness:
+            id: require-zero-values
+            includeZeroValues: true
+            notes: Requires zero-amount transactions to detect $0 card-verification probes.
+          ordering:
+            ordered: true
+            scope: partition
+            partitionKey: [accountId]
+          precision:
+            numericRepresentation: integer-minor-units
+          businessInvariants:
+            - id: zero-probe-rule
+              ref: specscore://github.com/acme/banking-specs/spec/features/card-verification-audit#req:zero-amount-probe-detection
+    outputs:
+      alerts:
+        kind: records
+        guarantees:
+          errorSemantics:
+            mode: manual-escalation
+  statement-exporter:
+    title: Statement Exporter
+    kind: pipe
+    pipe: ./pipes/statement-consumer/OPENFLANGE.md
+    inputs:
+      ledgerEntries:
+        id: statement-entries-in
+        kind: records
+        meanings:
+          - ref: meaning://github.com/acme/banking-semantics/posted-transaction
+        expectations:
+          id: statement-expectations
+          completeness:
+            id: optional-zero-values
+            includeZeroValues: optional
+          precision:
+            numericRepresentation: integer-minor-units
+    outputs:
+      statementLines:
+        kind: records
+  compliance-analyst:
+    title: Fraud Compliance Review Desk
+    kind: human
+    inputs:
+      alerts:
+        kind: human
+flows:
+  - id: ledger-to-auditor
+    from: core-banking-ledger.outputs.transactions
+    to: card-verification-auditor.inputs.transactions
+    channel: kafka
+    mediaType: application/x-ndjson
+    compatibility:
+      status: compatible
+  - id: ledger-to-normalizer
+    from: core-banking-ledger.outputs.transactions
+    to: schema-normalizer.inputs.transactions
+    channel: kafka
+    mediaType: application/x-ndjson
+    compatibility:
+      status: compatible
+  - id: normalizer-to-statement
+    from: schema-normalizer.outputs.ledgerEntries
+    to: statement-exporter.inputs.ledgerEntries
+    channel: https
+    mediaType: application/x-ndjson
+    compatibility:
+      status: compatible
+  - id: auditor-to-compliance
+    from: card-verification-auditor.outputs.alerts
+    to: compliance-analyst.inputs.alerts
+    channel: manual-handoff
+compatibility:
+  status: compatible
+  summary: All declared producer guarantees satisfy downstream consumer expectations.
+verification:
+  - id: zero-amount-audit-check
+    kind: rehearse-scenario
+    target: spec/features/card-verification-audit/_tests/zero-amount-probe.md
+    specRef: specscore://github.com/acme/banking-specs/spec/features/card-verification-audit#ac:zero-probe-alerts-emitted
+    status: passed
+    commit: "0000000000000000000000000000000000000002"
+    runAt: "2026-12-10T09:00:00Z"
+    summary: Rehearse scenario confirms $0 card-verification events reach auditor and produce compliance alert.
+projection:
+  systems:
+    core-banking-ledger: {x: 80, y: 160, group: ingestion}
+    schema-normalizer: {x: 360, y: 260, group: statements}
+    card-verification-auditor: {x: 360, y: 80, group: compliance}
+    statement-exporter: {x: 640, y: 260, group: statements}
+    compliance-analyst: {x: 640, y: 80, group: compliance}
+  groups:
+    ingestion: {title: Core Ledger, systems: [core-banking-ledger]}
+    compliance: {title: Compliance & Audit, systems: [card-verification-auditor, compliance-analyst]}
+    statements: {title: Customer Statements, systems: [schema-normalizer, statement-exporter]}
+  layers:
+    - {id: topology, kind: topology, visible: true}
+    - {id: contracts, kind: contracts, visible: true}
+    - {id: meanings, kind: meanings, visible: true}
+    - {id: verification, kind: verification, visible: true}
+  routes:
+    ledger-to-auditor: {highlight: verified}
+    normalizer-to-statement: {highlight: verified}

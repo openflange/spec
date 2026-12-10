@@ -16,3 +16,9 @@ examples:
   - {file: baseline/brief-lowercase/OPENFLANGE.md, schema: pipe}     # brief section 4, verbatim
   - {file: baseline/brief-mask-email/OPENFLANGE.md, schema: pipe}    # brief section 4, verbatim
   - {file: baseline/brief-composite/OPENFLANGE.md, schema: pipe}     # brief section 4, verbatim
+  # Descriptive flows & semantic contract examples (RFC 0005, proposed)
+  - {file: banking-transaction-feed/current.flow.yaml, schema: flow}
+  - {file: banking-transaction-feed/proposed-filter-zero.flow.yaml, schema: flow}
+  - {file: banking-transaction-feed/pipes/transaction-producer/OPENFLANGE.md, schema: pipe}
+  - {file: banking-transaction-feed/pipes/audit-consumer/OPENFLANGE.md, schema: pipe}
+  - {file: banking-transaction-feed/pipes/statement-consumer/OPENFLANGE.md, schema: pipe}
